@@ -55,9 +55,9 @@ export function WeatherPackingSummary({
     <section
       aria-label="Real-time weather and December packing summary"
       data-testid="weather-packing-summary"
-      className={compact ? 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-2' : ''}
+      className={compact ? 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-2' : ''}
     >
-      <div className="bg-white border border-[#EBEBEB] rounded-2xl p-5 sm:p-7">
+      <div className="bg-white border border-[#EBEBEB] rounded-2xl p-4 sm:p-7">
         {/* Header Bar */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-5 border-b border-[#EBEBEB]">
           <div>
@@ -136,8 +136,11 @@ export function WeatherPackingSummary({
           </p>
         )}
 
-        {/* 3-Destination Weather & Packing Grid */}
-        <div className="mt-6 grid grid-cols-1 lg:grid-cols-3 gap-5">
+        {/* 3-Destination Weather & Packing Grid (Swipe-snap on mobile, 3 columns on desktop) */}
+        <p className="mt-4 text-[11px] font-medium text-[#717171] lg:hidden">
+          Swipe left/right for Kuala Lumpur, Genting &amp; Langkawi
+        </p>
+        <div className="mt-2.5 lg:mt-6 flex lg:grid lg:grid-cols-3 gap-4 lg:gap-5 overflow-x-auto lg:overflow-visible snap-x snap-mandatory pb-2 lg:pb-0 -mx-1 px-1 lg:mx-0 lg:px-0 no-scrollbar">
           {DEST_ORDER.map((destId) => {
             const profile = DECEMBER_CLIMATE_PROFILES[destId];
             const live = weather.data[destId];
@@ -147,7 +150,7 @@ export function WeatherPackingSummary({
               <div
                 key={destId}
                 data-testid={`weather-card-${destId}`}
-                className="border border-[#EBEBEB] rounded-2xl p-5 flex flex-col justify-between bg-[#F7F7F7]/60"
+                className="w-[84vw] max-w-[330px] sm:w-[340px] lg:w-auto lg:max-w-none shrink-0 snap-center border border-[#EBEBEB] rounded-2xl p-4 sm:p-5 flex flex-col justify-between bg-[#F7F7F7]/60"
               >
                 <div>
                   {/* Quiet Metadata Header (Zero Pills) */}
@@ -316,7 +319,7 @@ export function WeatherPackingSummary({
                           onClick={() =>
                             onAddChecklistItem(gear.category, gear.label, gear.detail)
                           }
-                          className={`w-full flex items-center justify-between gap-2 px-3 py-2 text-left text-xs rounded-lg border transition-colors min-h-[38px] ${
+                          className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 text-left text-xs rounded-lg border transition-colors min-h-[44px] ${
                             alreadyAdded
                               ? 'bg-[#EBF7EE] border-[#008A05]/25 text-[#008A05] cursor-default'
                               : 'bg-white border-[#DDDDDD] hover:border-[#222222] text-[#222222] cursor-pointer'

@@ -58,7 +58,7 @@ export function NotesChecklistView({
   return (
     <section
       aria-label="Travel tips, packing checklist, and couple notes"
-      className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-12"
+      className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-10 sm:space-y-12"
     >
       {/* Curated Travel Tips Grid */}
       <div>
@@ -147,13 +147,13 @@ export function NotesChecklistView({
                     {items.map((item) => (
                       <li
                         key={item.id}
-                        className="py-3 flex items-start justify-between gap-3"
+                        className="py-2.5 flex items-center justify-between gap-3"
                       >
                         <button
                           type="button"
                           onClick={() => onToggleChecklistItem(item.id)}
                           aria-pressed={item.checked}
-                          className="flex items-start gap-3 text-left flex-1 cursor-pointer group focus-visible:outline-2 focus-visible:outline-[#FF385C] rounded-sm"
+                          className="flex items-start gap-3 text-left flex-1 min-h-[44px] py-1 cursor-pointer group focus-visible:outline-2 focus-visible:outline-[#FF385C] rounded-sm"
                         >
                           <span
                             aria-hidden="true"
@@ -187,9 +187,9 @@ export function NotesChecklistView({
                           type="button"
                           onClick={() => onRemoveChecklistItem(item.id)}
                           aria-label={`Remove "${item.label}" from checklist`}
-                          className="p-2 text-[#717171] hover:text-[#C13515] rounded-lg hover:bg-[#FFF0F3] transition-colors min-h-[36px] min-w-[36px] flex items-center justify-center cursor-pointer"
+                          className="p-2 text-[#717171] hover:text-[#C13515] rounded-lg hover:bg-[#FFF0F3] transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center cursor-pointer"
                         >
-                          <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                          <Trash2 className="w-4 h-4" aria-hidden="true" />
                         </button>
                       </li>
                     ))}
@@ -222,7 +222,7 @@ export function NotesChecklistView({
                     if (error) setError('');
                   }}
                   placeholder="e.g. Polarized sunglasses & dry bag"
-                  className="w-full px-3 py-2 text-sm bg-[#F7F7F7] border border-[#DDDDDD] rounded-lg text-[#222222] placeholder:text-[#717171]/70 focus-visible:outline-2 focus-visible:outline-[#FF385C]"
+                  className="w-full px-3 py-2 text-base sm:text-sm bg-[#F7F7F7] border border-[#DDDDDD] rounded-lg text-[#222222] placeholder:text-[#717171]/70 min-h-[44px] focus-visible:outline-2 focus-visible:outline-[#FF385C]"
                 />
               </div>
               <div className="sm:col-span-4">
@@ -235,7 +235,7 @@ export function NotesChecklistView({
                   onChange={(e) =>
                     setNewCategory(e.target.value as ChecklistItem['category'])
                   }
-                  className="w-full px-3 py-2 text-sm bg-[#F7F7F7] border border-[#DDDDDD] rounded-lg text-[#222222] focus-visible:outline-2 focus-visible:outline-[#FF385C]"
+                  className="w-full px-3 py-2 text-base sm:text-sm bg-[#F7F7F7] border border-[#DDDDDD] rounded-lg text-[#222222] min-h-[44px] focus-visible:outline-2 focus-visible:outline-[#FF385C]"
                 >
                   {CATEGORIES.map((cat) => (
                     <option key={cat} value={cat}>
@@ -247,7 +247,7 @@ export function NotesChecklistView({
               <div className="sm:col-span-3">
                 <button
                   type="submit"
-                  className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 text-sm font-semibold text-white bg-[#FF385C] hover:bg-[#E31C5F] rounded-lg transition-colors min-h-[40px] cursor-pointer"
+                  className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 text-sm font-semibold text-white bg-[#FF385C] hover:bg-[#E31C5F] rounded-lg transition-colors min-h-[44px] cursor-pointer"
                 >
                   <Plus className="w-4 h-4" aria-hidden="true" />
                   <span>Add</span>
@@ -263,7 +263,7 @@ export function NotesChecklistView({
                   value={newDetail}
                   onChange={(e) => setNewDetail(e.target.value)}
                   placeholder="Optional reminder note (e.g. keep in cabin luggage)"
-                  className="w-full px-3 py-2 text-xs bg-[#F7F7F7] border border-[#EBEBEB] rounded-lg text-[#222222] placeholder:text-[#717171]/70 focus-visible:outline-2 focus-visible:outline-[#FF385C]"
+                  className="w-full px-3 py-2 text-base sm:text-xs bg-[#F7F7F7] border border-[#EBEBEB] rounded-lg text-[#222222] placeholder:text-[#717171]/70 min-h-[44px] focus-visible:outline-2 focus-visible:outline-[#FF385C]"
                 />
               </div>
             </div>
@@ -290,11 +290,11 @@ export function NotesChecklistView({
           </label>
           <textarea
             id="couple-notes-textarea"
-            rows={12}
+            rows={10}
             value={state.coupleNotes}
             onChange={(e) => onUpdateNotes(e.target.value)}
             placeholder="Write flight references, café wishlist, or special couple dinner notes..."
-            className="mt-4 w-full p-4 text-sm leading-relaxed bg-[#F7F7F7] border border-[#DDDDDD] rounded-xl text-[#222222] placeholder:text-[#717171]/70 focus-visible:outline-2 focus-visible:outline-[#FF385C] resize-y"
+            className="mt-4 w-full p-4 text-base sm:text-sm leading-relaxed bg-[#F7F7F7] border border-[#DDDDDD] rounded-xl text-[#222222] placeholder:text-[#717171]/70 focus-visible:outline-2 focus-visible:outline-[#FF385C] resize-y"
           />
 
           <p className="mt-2 text-xs text-[#717171]">

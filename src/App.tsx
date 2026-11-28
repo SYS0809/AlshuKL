@@ -328,8 +328,8 @@ export default function App() {
         )}
       </main>
 
-      <footer className="border-t border-[#EBEBEB] bg-[#F7F7F7] mt-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#717171]">
+      <footer className="border-t border-[#EBEBEB] bg-[#F7F7F7] mt-10 sm:mt-12 pb-16 md:pb-0">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#717171] text-center sm:text-left">
           <p>
             <span className="font-sans font-bold text-[#222222]">
               AlshuKL

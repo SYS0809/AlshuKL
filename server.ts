@@ -72,6 +72,15 @@ async function fetchGmpWeather(url: string): Promise<RawWeatherResponse> {
 async function startServer() {
   const app = express();
 
+  app.get('/api/maps/config', (_req, res) => {
+    const apiKey =
+      process.env.VITE_GOOGLE_MAPS_API_KEY ||
+      process.env.GOOGLE_MAPS_API_KEY ||
+      '';
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({ apiKey });
+  });
+
   app.get('/api/weather/summary', async (_req, res) => {
     const apiKey =
       process.env.GOOGLE_MAPS_API_KEY || process.env.VITE_GOOGLE_MAPS_API_KEY;

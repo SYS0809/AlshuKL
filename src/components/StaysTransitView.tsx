@@ -1,6 +1,13 @@
-import { Check, Star } from 'lucide-react';
+import { Check, ExternalLink, MapPin, Plane, Star, Ticket } from 'lucide-react';
 import { STAYS, TRANSIT_ITEMS } from '../data/tripData';
 import type { DestinationId, TripState } from '../types/trip';
+import {
+  buildAgodaStayUrl,
+  buildGoogleMapsPlaceUrl,
+  buildGoogleMapsStayUrl,
+  buildKlookTransitUrl,
+  buildMakeMyTripFlightUrl,
+} from '../utils/bookingLinks';
 import { formatINR } from '../utils/budget';
 import { ResilientImage } from './ResilientImage';
 
@@ -54,7 +61,7 @@ export function StaysTransitView({
   return (
     <section
       aria-label="Stays, flights, and ground transit"
-      className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-12"
+      className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-10 sm:space-y-12"
     >
       {/* Header Summary */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-[#EBEBEB]">
@@ -66,8 +73,8 @@ export function StaysTransitView({
             Stays, Flights &amp; Island Transit
           </h2>
           <p className="mt-1.5 text-sm text-[#717171] max-w-2xl">
-            Select your preferred hotel for each chapter below. Every switch immediately
-            recalculates your live couple budget across all 8 nights.
+            Select your preferred hotel for each chapter or open live Agoda rates, MakeMyTrip
+            airfares, Klook transfers, and Google Maps pins directly.
           </p>
         </div>
 
@@ -101,9 +108,12 @@ export function StaysTransitView({
               </div>
               <p className="text-xs sm:text-sm text-[#717171] mb-5">{leg.note}</p>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
                 {options.map((stay) => {
                   const isSelected = state.selectedStays[leg.id] === stay.id;
+                  const mapsUrl = buildGoogleMapsStayUrl(stay);
+                  const agodaUrl = buildAgodaStayUrl(stay);
+
                   return (
                     <div
                       key={stay.id}
@@ -115,7 +125,7 @@ export function StaysTransitView({
                     >
                       <div>
                         {stay.image && (
-                          <div className="h-52 sm:h-56 w-full overflow-hidden border-b border-[#EBEBEB]">
+                          <div className="h-48 sm:h-56 w-full overflow-hidden border-b border-[#EBEBEB]">
                             <ResilientImage
                               src={stay.image}
                               alt={`${stay.name} in ${stay.area}`}
@@ -125,7 +135,7 @@ export function StaysTransitView({
                           </div>
                         )}
 
-                        <div className="p-5 sm:p-6">
+                        <div className="p-4 sm:p-6">
                           <div className="flex items-center justify-between gap-2 text-xs text-[#717171]">
                             <span className="truncate">
                               {stay.area} <span aria-hidden="true">·</span> {stay.starRating}
@@ -140,10 +150,30 @@ export function StaysTransitView({
                           </div>
 
                           <h4 className="mt-1.5 text-lg font-semibold text-[#222222] leading-snug">
-                            {stay.name}
+                            <a
+                              href={agodaUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="hover:text-[#FF385C] hover:underline underline-offset-2 transition-colors"
+                            >
+                              {stay.name}
+                            </a>
                           </h4>
 
-                          <p className="mt-1 text-sm font-medium text-[#484848]">
+                          <div className="mt-1.5 flex flex-wrap items-center gap-3">
+                            <a
+                              href={mapsUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 text-xs font-medium text-[#008489] hover:text-[#222222] hover:underline underline-offset-2 min-h-[32px]"
+                            >
+                              <MapPin className="w-3.5 h-3.5 text-[#FF385C] shrink-0" aria-hidden="true" />
+                              <span>View on Google Maps</span>
+                              <ExternalLink className="w-3 h-3 shrink-0 opacity-75" aria-hidden="true" />
+                            </a>
+                          </div>
+
+                          <p className="mt-2 text-sm font-medium text-[#484848]">
                             {stay.highlight}
                           </p>
 
@@ -153,7 +183,7 @@ export function StaysTransitView({
                         </div>
                       </div>
 
-                      <div className="px-5 sm:px-6 pb-5 sm:pb-6 pt-4 border-t border-[#EBEBEB] flex items-center justify-between gap-4">
+                      <div className="px-4 sm:px-6 pb-4 sm:pb-6 pt-4 border-t border-[#EBEBEB] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div>
                           <p className="font-mono text-lg sm:text-xl font-semibold text-[#222222] tabular-nums underline underline-offset-4 decoration-[#DDDDDD]">
                             {formatINR(stay.priceTotalInr)}
@@ -164,19 +194,31 @@ export function StaysTransitView({
                           </p>
                         </div>
 
-                        <button
-                          type="button"
-                          onClick={() => onSelectStay(leg.id, stay.id)}
-                          aria-pressed={isSelected}
-                          className={`inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 min-h-[40px] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#FF385C] ${
-                            isSelected
-                              ? 'bg-[#222222] text-white'
-                              : 'bg-[#FF385C] hover:bg-[#E31C5F] text-white'
-                          }`}
-                        >
-                          {isSelected && <Check className="w-4 h-4" aria-hidden="true" />}
-                          <span>{isSelected ? 'Selected Stay' : 'Select Stay'}</span>
-                        </button>
+                        <div className="flex items-center gap-2 sm:shrink-0">
+                          <a
+                            href={agodaUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold text-[#222222] bg-white border border-[#DDDDDD] hover:border-[#222222] hover:bg-[#F7F7F7] rounded-lg transition-colors whitespace-nowrap min-h-[44px] focus-visible:outline-2 focus-visible:outline-[#FF385C]"
+                          >
+                            <span>Book on Agoda</span>
+                            <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                          </a>
+
+                          <button
+                            type="button"
+                            onClick={() => onSelectStay(leg.id, stay.id)}
+                            aria-pressed={isSelected}
+                            className={`flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 min-h-[44px] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#FF385C] ${
+                              isSelected
+                                ? 'bg-[#222222] text-white'
+                                : 'bg-[#FF385C] hover:bg-[#E31C5F] text-white'
+                            }`}
+                          >
+                            {isSelected && <Check className="w-4 h-4" aria-hidden="true" />}
+                            <span>{isSelected ? 'Selected' : 'Select Stay'}</span>
+                          </button>
+                        </div>
                       </div>
                     </div>
                   );
@@ -193,19 +235,24 @@ export function StaysTransitView({
           Flights &amp; Pre-Arranged Transit
         </h3>
         <p className="mt-1 text-sm text-[#717171]">
-          Adjust your per-person airfare if you lock in a different fare, and toggle your
-          private Langkawi airport pickup.
+          Adjust your per-person airfare if you lock in a different fare, book flights on
+          MakeMyTrip, or reserve private transfers on Klook.
         </p>
 
         <div className="mt-6 divide-y divide-[#EBEBEB] bg-white border border-[#EBEBEB] rounded-2xl overflow-hidden">
           {TRANSIT_ITEMS.map((item) => {
             const isFlight = item.id === 'flight-main';
             const isLgkTransfer = item.id === 'transit-lgk-airport';
+            const transitMapsUrl = isFlight
+              ? buildGoogleMapsPlaceUrl('Kuala Lumpur International Airport', 'Sepang')
+              : isLgkTransfer
+              ? buildGoogleMapsPlaceUrl('Langkawi International Airport', 'Langkawi')
+              : buildGoogleMapsPlaceUrl('Awana SkyWay', 'Genting Highlands');
 
             return (
               <div
                 key={item.id}
-                className="p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-5"
+                className="p-4 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5"
               >
                 <div className="max-w-2xl">
                   <p className="font-mono text-xs text-[#FF385C] font-semibold">
@@ -216,11 +263,60 @@ export function StaysTransitView({
                     {item.title}
                   </h4>
                   <p className="mt-1 text-sm text-[#717171]">{item.details}</p>
+
+                  <div className="mt-3 flex flex-wrap items-center gap-2.5">
+                    {isFlight ? (
+                      <>
+                        <a
+                          href={buildMakeMyTripFlightUrl('intl')}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-white bg-[#008489] hover:bg-[#006D72] rounded-lg transition-colors min-h-[44px]"
+                        >
+                          <Plane className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                          <span>DEL ↔ KUL on MakeMyTrip</span>
+                          <ExternalLink className="w-3 h-3 shrink-0" aria-hidden="true" />
+                        </a>
+                        <a
+                          href={buildMakeMyTripFlightUrl('domestic')}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#222222] bg-white border border-[#DDDDDD] hover:border-[#222222] hover:bg-[#F7F7F7] rounded-lg transition-colors min-h-[44px]"
+                        >
+                          <Plane className="w-3.5 h-3.5 text-[#008489] shrink-0" aria-hidden="true" />
+                          <span>KUL → LGK on MakeMyTrip</span>
+                          <ExternalLink className="w-3 h-3 shrink-0" aria-hidden="true" />
+                        </a>
+                      </>
+                    ) : (
+                      <a
+                        href={buildKlookTransitUrl(item)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#222222] bg-white border border-[#DDDDDD] hover:border-[#222222] hover:bg-[#F7F7F7] rounded-lg transition-colors min-h-[44px]"
+                      >
+                        <Ticket className="w-3.5 h-3.5 text-[#FF385C] shrink-0" aria-hidden="true" />
+                        <span>Book on Klook</span>
+                        <ExternalLink className="w-3 h-3 shrink-0" aria-hidden="true" />
+                      </a>
+                    )}
+
+                    <a
+                      href={transitMapsUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#222222] bg-white border border-[#DDDDDD] hover:border-[#222222] hover:bg-[#F7F7F7] rounded-lg transition-colors min-h-[44px]"
+                    >
+                      <MapPin className="w-3.5 h-3.5 text-[#FF385C] shrink-0" aria-hidden="true" />
+                      <span>Google Maps</span>
+                      <ExternalLink className="w-3 h-3 shrink-0" aria-hidden="true" />
+                    </a>
+                  </div>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-4 shrink-0">
                   {isFlight && (
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-4 w-full sm:w-auto justify-between sm:justify-start">
                       <div>
                         <label
                           htmlFor="flight-pax-input"
@@ -240,7 +336,7 @@ export function StaysTransitView({
                               onUpdateFlightPrice(Math.round(val));
                             }
                           }}
-                          className="w-36 px-3 py-2 font-mono text-sm tabular-nums bg-[#F7F7F7] border border-[#DDDDDD] rounded-lg text-[#222222] focus-visible:outline-2 focus-visible:outline-[#FF385C]"
+                          className="w-36 px-3 py-2 font-mono text-base sm:text-sm tabular-nums bg-[#F7F7F7] border border-[#DDDDDD] rounded-lg text-[#222222] min-h-[44px] focus-visible:outline-2 focus-visible:outline-[#FF385C]"
                         />
                       </div>
                       <div className="text-right">
@@ -253,8 +349,8 @@ export function StaysTransitView({
                   )}
 
                   {isLgkTransfer && (
-                    <div className="flex items-center gap-4">
-                      <div className="text-right">
+                    <div className="flex items-center gap-4 w-full sm:w-auto justify-between sm:justify-end">
+                      <div className="sm:text-right">
                         <p className="font-mono text-base font-semibold text-[#222222] tabular-nums">
                           {formatINR(item.priceInr)}
                         </p>
@@ -264,7 +360,7 @@ export function StaysTransitView({
                         type="button"
                         onClick={onToggleLgkTransfer}
                         aria-pressed={state.includeLgkTransfer}
-                        className={`px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 min-h-[40px] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#FF385C] ${
+                        className={`px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 min-h-[44px] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#FF385C] ${
                           state.includeLgkTransfer
                             ? 'bg-[#222222] text-white'
                             : 'bg-[#FF385C] hover:bg-[#E31C5F] text-white'
@@ -276,7 +372,7 @@ export function StaysTransitView({
                   )}
 
                   {!isFlight && !isLgkTransfer && (
-                    <div className="text-right">
+                    <div className="sm:text-right">
                       <p className="font-mono text-sm font-semibold text-[#222222]">
                         Covered in Local Buffer
                       </p>

@@ -44,18 +44,23 @@ export function ExportDossierModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="export-dossier-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/50 backdrop-blur-[2px]"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-2xl bg-white border border-[#DDDDDD] rounded-2xl shadow-xl overflow-hidden flex flex-col max-h-[85vh]"
+        className="w-full max-w-2xl bg-white border border-[#DDDDDD] rounded-t-3xl sm:rounded-2xl shadow-xl overflow-hidden flex flex-col max-h-[90vh] sm:max-h-[85vh]"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="px-6 py-4 border-b border-[#EBEBEB] flex items-center justify-between gap-4">
+        <div
+          className="w-10 h-1 bg-[#DDDDDD] rounded-full mx-auto mt-2.5 sm:hidden shrink-0"
+          aria-hidden="true"
+        />
+
+        <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-[#EBEBEB] flex items-center justify-between gap-4">
           <div>
             <h2
               id="export-dossier-title"
-              className="font-display text-xl font-semibold text-[#222222]"
+              className="font-display text-lg sm:text-xl font-semibold text-[#222222]"
             >
               AlshuKL Trip Dossier
             </h2>
@@ -67,13 +72,13 @@ export function ExportDossierModal({
             type="button"
             onClick={onClose}
             aria-label="Close export dossier dialog"
-            className="p-2 text-[#717171] hover:text-[#222222] rounded-full hover:bg-[#F7F7F7] min-h-[40px] min-w-[40px] flex items-center justify-center cursor-pointer"
+            className="p-2 text-[#717171] hover:text-[#222222] rounded-full hover:bg-[#F7F7F7] min-h-[44px] min-w-[44px] flex items-center justify-center cursor-pointer"
           >
             <X className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
 
-        <div className="p-6 overflow-y-auto flex-1 bg-[#F7F7F7]">
+        <div className="p-4 sm:p-6 overflow-y-auto flex-1 bg-[#F7F7F7]">
           <pre
             data-testid="export-dossier-preview"
             className="font-mono text-xs sm:text-[13px] leading-relaxed text-[#222222] whitespace-pre-wrap break-words bg-white border border-[#EBEBEB] rounded-xl p-4 sm:p-5"
@@ -82,11 +87,11 @@ export function ExportDossierModal({
           </pre>
         </div>
 
-        <div className="px-6 py-4 border-t border-[#EBEBEB] bg-white flex flex-wrap items-center justify-end gap-3">
+        <div className="px-4 sm:px-6 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] sm:py-4 border-t border-[#EBEBEB] bg-white grid grid-cols-2 sm:flex sm:items-center sm:justify-end gap-2.5 sm:gap-3">
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold text-[#222222] hover:bg-[#F7F7F7] border border-[#222222] rounded-lg transition-colors min-h-[40px] cursor-pointer"
+            className="inline-flex items-center justify-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold text-[#222222] hover:bg-[#F7F7F7] border border-[#222222] rounded-lg transition-colors min-h-[44px] cursor-pointer"
           >
             <Printer className="w-4 h-4" aria-hidden="true" />
             <span>Print View</span>
@@ -95,7 +100,7 @@ export function ExportDossierModal({
           <button
             type="button"
             onClick={handleCopy}
-            className="inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-[#FF385C] hover:bg-[#E31C5F] rounded-lg transition-colors min-h-[40px] cursor-pointer"
+            className="inline-flex items-center justify-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-[#FF385C] hover:bg-[#E31C5F] rounded-lg transition-colors min-h-[44px] cursor-pointer"
           >
             {copied ? (
               <>
