@@ -62,14 +62,14 @@ export function NotesChecklistView({
     >
       {/* Curated Travel Tips Grid */}
       <div>
-        <div className="pb-5 border-b border-slate-200">
-          <p className="text-xs font-medium text-emerald-800">
+        <div className="pb-5 border-b border-[#EBEBEB]">
+          <p className="text-xs font-semibold text-[#FF385C]">
             Malaysia Field Guidance
           </p>
-          <h2 className="mt-1 font-display text-2xl sm:text-3xl font-semibold text-slate-950 tracking-tight">
+          <h2 className="mt-1 font-display text-2xl sm:text-3xl font-semibold text-[#222222] tracking-tight">
             Essential Travel Tips &amp; Pacing Notes
           </h2>
-          <p className="mt-1.5 text-sm text-slate-600 max-w-2xl">
+          <p className="mt-1.5 text-sm text-[#717171] max-w-2xl">
             Key timing advice from your mapped plan alongside couple-focused improvisations
             for smooth December travel across city, mountain, and coast.
           </p>
@@ -79,19 +79,19 @@ export function NotesChecklistView({
           {TRAVEL_TIPS.map((tip, index) => (
             <div
               key={tip.id}
-              className="bg-white border border-slate-200 rounded-xl p-5 sm:p-6 flex flex-col justify-between"
+              className="bg-white border border-[#EBEBEB] rounded-2xl p-5 sm:p-6 flex flex-col justify-between hover:shadow-[0_6px_16px_rgba(0,0,0,0.06)] transition-shadow"
             >
               <div>
-                <div className="flex items-center justify-between gap-2 text-xs text-slate-500">
-                  <span className="font-mono tabular-nums text-emerald-800 font-medium">
+                <div className="flex items-center justify-between gap-2 text-xs text-[#717171]">
+                  <span className="font-mono tabular-nums text-[#FF385C] font-semibold">
                     0{index + 1}. {tip.appliesTo}
                   </span>
                   <span>{tip.source}</span>
                 </div>
-                <h3 className="mt-2.5 text-base font-semibold text-slate-950 leading-snug">
+                <h3 className="mt-2.5 text-base font-semibold text-[#222222] leading-snug">
                   {tip.title}
                 </h3>
-                <p className="mt-2 text-sm text-slate-600 leading-relaxed">
+                <p className="mt-2 text-sm text-[#484848] leading-relaxed">
                   {tip.body}
                 </p>
               </div>
@@ -110,26 +110,26 @@ export function NotesChecklistView({
       {/* Checklist + Shared Couple Notes Two-Column Split */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Interactive Pre-Trip & Packing Checklist */}
-        <div className="lg:col-span-7 bg-white border border-slate-200 rounded-xl p-5 sm:p-7">
-          <div className="flex flex-wrap items-baseline justify-between gap-3 pb-4 border-b border-slate-200">
+        <div className="lg:col-span-7 bg-white border border-[#EBEBEB] rounded-2xl p-5 sm:p-7">
+          <div className="flex flex-wrap items-baseline justify-between gap-3 pb-4 border-b border-[#EBEBEB]">
             <div>
-              <h3 className="font-display text-xl font-semibold text-slate-950">
+              <h3 className="font-display text-xl font-semibold text-[#222222]">
                 Pre-Trip &amp; Three-Climate Checklist
               </h3>
-              <p className="mt-0.5 text-xs sm:text-sm text-slate-600">
+              <p className="mt-0.5 text-xs sm:text-sm text-[#717171]">
                 Track bookings, 18°C Genting layers, and beach essentials.
               </p>
             </div>
-            <span className="font-mono text-sm font-semibold text-emerald-800 tabular-nums">
+            <span className="font-mono text-sm font-semibold text-[#FF385C] tabular-nums">
               {checkedCount} / {totalCount} ({pct}%)
             </span>
           </div>
 
           {/* Progress Bar */}
-          <div className="mt-4 h-2 w-full bg-slate-100 rounded-full overflow-hidden">
+          <div className="mt-4 h-2 w-full bg-[#F7F7F7] rounded-full overflow-hidden">
             <div
               style={{ width: `${pct}%` }}
-              className="h-full bg-emerald-700 transition-all duration-200"
+              className="h-full bg-[#FF385C] transition-all duration-200"
             />
           </div>
 
@@ -140,10 +140,10 @@ export function NotesChecklistView({
               if (items.length === 0) return null;
               return (
                 <div key={category}>
-                  <h4 className="text-xs font-semibold text-slate-500 mb-2.5">
+                  <h4 className="text-xs font-semibold text-[#717171] mb-2.5">
                     {category}
                   </h4>
-                  <ul className="divide-y divide-slate-200/80 border-t border-b border-slate-200/80">
+                  <ul className="divide-y divide-[#EBEBEB] border-t border-b border-[#EBEBEB]">
                     {items.map((item) => (
                       <li
                         key={item.id}
@@ -153,14 +153,14 @@ export function NotesChecklistView({
                           type="button"
                           onClick={() => onToggleChecklistItem(item.id)}
                           aria-pressed={item.checked}
-                          className="flex items-start gap-3 text-left flex-1 cursor-pointer group focus-visible:outline-2 focus-visible:outline-emerald-700 rounded-sm"
+                          className="flex items-start gap-3 text-left flex-1 cursor-pointer group focus-visible:outline-2 focus-visible:outline-[#FF385C] rounded-sm"
                         >
                           <span
                             aria-hidden="true"
-                            className={`mt-0.5 w-5 h-5 rounded border flex items-center justify-center shrink-0 transition-colors ${
+                            className={`mt-0.5 w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition-colors ${
                               item.checked
-                                ? 'bg-emerald-800 border-emerald-800 text-white'
-                                : 'bg-white border-slate-300 group-hover:border-slate-500'
+                                ? 'bg-[#222222] border-[#222222] text-white'
+                                : 'bg-white border-[#B0B0B0] group-hover:border-[#222222]'
                             }`}
                           >
                             {item.checked && <Check className="w-3.5 h-3.5" />}
@@ -169,14 +169,14 @@ export function NotesChecklistView({
                             <span
                               className={`block text-sm font-medium ${
                                 item.checked
-                                  ? 'line-through text-slate-400'
-                                  : 'text-slate-900'
+                                  ? 'line-through text-[#717171]'
+                                  : 'text-[#222222]'
                               }`}
                             >
                               {item.label}
                             </span>
                             {item.detail && (
-                              <span className="block text-xs text-slate-500 mt-0.5">
+                              <span className="block text-xs text-[#717171] mt-0.5">
                                 {item.detail}
                               </span>
                             )}
@@ -187,7 +187,7 @@ export function NotesChecklistView({
                           type="button"
                           onClick={() => onRemoveChecklistItem(item.id)}
                           aria-label={`Remove "${item.label}" from checklist`}
-                          className="p-2 text-slate-400 hover:text-red-700 rounded-md hover:bg-red-50 transition-colors min-h-[36px] min-w-[36px] flex items-center justify-center cursor-pointer"
+                          className="p-2 text-[#717171] hover:text-[#C13515] rounded-lg hover:bg-[#FFF0F3] transition-colors min-h-[36px] min-w-[36px] flex items-center justify-center cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                         </button>
@@ -203,9 +203,9 @@ export function NotesChecklistView({
           <form
             onSubmit={handleAdd}
             noValidate
-            className="mt-6 pt-5 border-t border-slate-200"
+            className="mt-6 pt-5 border-t border-[#EBEBEB]"
           >
-            <h4 className="text-xs font-semibold text-slate-900 mb-3">
+            <h4 className="text-xs font-semibold text-[#222222] mb-3">
               Add Packing or Booking Task
             </h4>
             <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
@@ -222,7 +222,7 @@ export function NotesChecklistView({
                     if (error) setError('');
                   }}
                   placeholder="e.g. Polarized sunglasses & dry bag"
-                  className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-md text-slate-900 placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-emerald-700"
+                  className="w-full px-3 py-2 text-sm bg-[#F7F7F7] border border-[#DDDDDD] rounded-lg text-[#222222] placeholder:text-[#717171]/70 focus-visible:outline-2 focus-visible:outline-[#FF385C]"
                 />
               </div>
               <div className="sm:col-span-4">
@@ -235,7 +235,7 @@ export function NotesChecklistView({
                   onChange={(e) =>
                     setNewCategory(e.target.value as ChecklistItem['category'])
                   }
-                  className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-md text-slate-900 focus-visible:outline-2 focus-visible:outline-emerald-700"
+                  className="w-full px-3 py-2 text-sm bg-[#F7F7F7] border border-[#DDDDDD] rounded-lg text-[#222222] focus-visible:outline-2 focus-visible:outline-[#FF385C]"
                 >
                   {CATEGORIES.map((cat) => (
                     <option key={cat} value={cat}>
@@ -247,7 +247,7 @@ export function NotesChecklistView({
               <div className="sm:col-span-3">
                 <button
                   type="submit"
-                  className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-emerald-800 hover:bg-emerald-900 rounded-md transition-colors min-h-[40px] cursor-pointer"
+                  className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 text-sm font-semibold text-white bg-[#FF385C] hover:bg-[#E31C5F] rounded-lg transition-colors min-h-[40px] cursor-pointer"
                 >
                   <Plus className="w-4 h-4" aria-hidden="true" />
                   <span>Add</span>
@@ -263,12 +263,12 @@ export function NotesChecklistView({
                   value={newDetail}
                   onChange={(e) => setNewDetail(e.target.value)}
                   placeholder="Optional reminder note (e.g. keep in cabin luggage)"
-                  className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-md text-slate-800 placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-emerald-700"
+                  className="w-full px-3 py-2 text-xs bg-[#F7F7F7] border border-[#EBEBEB] rounded-lg text-[#222222] placeholder:text-[#717171]/70 focus-visible:outline-2 focus-visible:outline-[#FF385C]"
                 />
               </div>
             </div>
             {error && (
-              <p role="alert" className="mt-2 text-xs font-medium text-red-700">
+              <p role="alert" className="mt-2 text-xs font-medium text-[#C13515]">
                 {error}
               </p>
             )}
@@ -276,11 +276,11 @@ export function NotesChecklistView({
         </div>
 
         {/* Shared Couple's Trip Notes Pad */}
-        <div className="lg:col-span-5 bg-white border border-slate-200 rounded-xl p-5 sm:p-7">
-          <h3 className="font-display text-xl font-semibold text-slate-950">
+        <div className="lg:col-span-5 bg-white border border-[#EBEBEB] rounded-2xl p-5 sm:p-7">
+          <h3 className="font-display text-xl font-semibold text-[#222222]">
             Couple’s Shared Trip Notes
           </h3>
-          <p className="mt-1 text-xs sm:text-sm text-slate-600">
+          <p className="mt-1 text-xs sm:text-sm text-[#717171]">
             Jot down flight PNRs, restaurant reservations, or must-buy duty-free chocolates.
             Saved automatically on this device.
           </p>
@@ -294,10 +294,10 @@ export function NotesChecklistView({
             value={state.coupleNotes}
             onChange={(e) => onUpdateNotes(e.target.value)}
             placeholder="Write flight references, café wishlist, or special couple dinner notes..."
-            className="mt-4 w-full p-4 text-sm leading-relaxed bg-slate-50 border border-slate-300 rounded-lg text-slate-900 placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-emerald-700 resize-y"
+            className="mt-4 w-full p-4 text-sm leading-relaxed bg-[#F7F7F7] border border-[#DDDDDD] rounded-xl text-[#222222] placeholder:text-[#717171]/70 focus-visible:outline-2 focus-visible:outline-[#FF385C] resize-y"
           />
 
-          <p className="mt-2 text-xs text-slate-500">
+          <p className="mt-2 text-xs text-[#717171]">
             Stored locally in your browser so your edits stay intact between visits.
           </p>
         </div>

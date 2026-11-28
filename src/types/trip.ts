@@ -6,11 +6,22 @@ export type TimeOfDay = 'Morning' | 'Afternoon' | 'Evening';
 
 export type PricingBasis = 'per_pax' | 'per_group' | 'free';
 
+export interface MapPinCoord {
+  x: number;
+  y: number;
+  lat: number;
+  lng: number;
+}
+
 export interface ScheduleSlot {
   id: string;
   timeOfDay: TimeOfDay;
   suggestedTime: string;
   title: string;
+  placeName?: string;
+  placeCategory?: string;
+  transitToNext?: string;
+  mapCoord?: MapPinCoord;
   description: string;
   coupleTip?: string;
   isImprovised?: boolean;
@@ -44,6 +55,7 @@ export interface ItineraryDay {
   paceNote: string;
   heroImage: string;
   heroAlt: string;
+  mapCenter: MapPinCoord;
   slots: ScheduleSlot[];
   experienceIds: string[];
   decisionGroup?: 'day3_park' | 'day5_genting' | 'day7_skycab' | 'day8_nature';

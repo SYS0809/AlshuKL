@@ -21,10 +21,10 @@ export function ResilientImage({
       <div
         role="img"
         aria-label={alt}
-        className={`flex flex-col items-center justify-center bg-gradient-to-br from-slate-100 via-slate-200/70 to-emerald-50/70 text-slate-500 p-6 text-center ${className}`}
+        className={`flex flex-col items-center justify-center bg-gradient-to-br from-[#F7F7F7] via-[#EFEFEF] to-[#FFF0F3] text-[#717171] p-6 text-center ${className}`}
       >
-        <Mountain className="w-7 h-7 mb-2 text-emerald-700/70" aria-hidden="true" />
-        <span className="text-sm font-medium text-slate-700">
+        <Mountain className="w-7 h-7 mb-2 text-[#FF385C]/80" aria-hidden="true" />
+        <span className="text-sm font-medium text-[#222222]">
           {fallbackTitle ?? alt}
         </span>
       </div>

@@ -13,10 +13,10 @@ export function RouteChapterBar({
   return (
     <section
       aria-label="Route chapters and destination filter"
-      className="bg-[#F8F9FA] border-b border-slate-200"
+      className="bg-[#F7F7F7] border-b border-[#EBEBEB]"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-5">
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
           {/* Custom inline SVG Malaysia Journey Route Schematic */}
           <div className="flex items-center gap-4 overflow-x-auto pb-1 lg:pb-0">
             <svg
@@ -30,7 +30,7 @@ export function RouteChapterBar({
                 y1="20"
                 x2="188"
                 y2="20"
-                stroke="#94A3B8"
+                stroke="#B0B0B0"
                 strokeWidth="1.5"
                 strokeDasharray="4 4"
               />
@@ -39,7 +39,7 @@ export function RouteChapterBar({
                 y1="20"
                 x2="348"
                 y2="20"
-                stroke="#94A3B8"
+                stroke="#B0B0B0"
                 strokeWidth="1.5"
                 strokeDasharray="4 4"
               />
@@ -50,8 +50,8 @@ export function RouteChapterBar({
                 r="6"
                 fill={
                   activeDestinationFilter === 'kl' || activeDestinationFilter === 'all'
-                    ? '#047857'
-                    : '#CBD5E1'
+                    ? '#FF385C'
+                    : '#DDDDDD'
                 }
               />
               <text
@@ -61,7 +61,7 @@ export function RouteChapterBar({
                 fontSize="10"
                 fontFamily="Plus Jakarta Sans, sans-serif"
                 fontWeight="600"
-                fill="#0F172A"
+                fill="#222222"
               >
                 KL (3N)
               </text>
@@ -72,7 +72,7 @@ export function RouteChapterBar({
                 textAnchor="middle"
                 fontSize="9"
                 fontFamily="JetBrains Mono, monospace"
-                fill="#64748B"
+                fill="#717171"
               >
                 1h drive
               </text>
@@ -84,8 +84,8 @@ export function RouteChapterBar({
                 r="6"
                 fill={
                   activeDestinationFilter === 'genting' || activeDestinationFilter === 'all'
-                    ? '#047857'
-                    : '#CBD5E1'
+                    ? '#FF385C'
+                    : '#DDDDDD'
                 }
               />
               <text
@@ -95,7 +95,7 @@ export function RouteChapterBar({
                 fontSize="10"
                 fontFamily="Plus Jakarta Sans, sans-serif"
                 fontWeight="600"
-                fill="#0F172A"
+                fill="#222222"
               >
                 Genting (2N)
               </text>
@@ -106,7 +106,7 @@ export function RouteChapterBar({
                 textAnchor="middle"
                 fontSize="9"
                 fontFamily="JetBrains Mono, monospace"
-                fill="#64748B"
+                fill="#717171"
               >
                 1h flight
               </text>
@@ -118,8 +118,8 @@ export function RouteChapterBar({
                 r="6"
                 fill={
                   activeDestinationFilter === 'langkawi' || activeDestinationFilter === 'all'
-                    ? '#047857'
-                    : '#CBD5E1'
+                    ? '#FF385C'
+                    : '#DDDDDD'
                 }
               />
               <text
@@ -129,7 +129,7 @@ export function RouteChapterBar({
                 fontSize="10"
                 fontFamily="Plus Jakarta Sans, sans-serif"
                 fontWeight="600"
-                fill="#0F172A"
+                fill="#222222"
               >
                 Langkawi (3N)
               </text>
@@ -140,15 +140,15 @@ export function RouteChapterBar({
           <div
             role="group"
             aria-label="Filter itinerary by destination"
-            className="flex items-center gap-1 p-1 bg-slate-200/70 rounded-lg overflow-x-auto max-w-full"
+            className="flex items-center gap-1 p-1 bg-[#EBEBEB] rounded-xl overflow-x-auto max-w-full"
           >
             <button
               type="button"
               onClick={() => onFilterChange('all')}
-              className={`px-3.5 py-2 text-xs sm:text-sm font-medium rounded-md transition-colors whitespace-nowrap shrink-0 min-h-[40px] cursor-pointer focus-visible:outline-2 focus-visible:outline-emerald-700 ${
+              className={`px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 min-h-[40px] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#FF385C] ${
                 activeDestinationFilter === 'all'
-                  ? 'bg-white text-slate-950 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-white text-[#222222] shadow-xs'
+                  : 'text-[#717171] hover:text-[#222222]'
               }`}
             >
               All 9 Days
@@ -160,10 +160,10 @@ export function RouteChapterBar({
                   key={chapter.id}
                   type="button"
                   onClick={() => onFilterChange(chapter.id)}
-                  className={`px-3.5 py-2 text-xs sm:text-sm font-medium rounded-md transition-colors whitespace-nowrap shrink-0 min-h-[40px] cursor-pointer focus-visible:outline-2 focus-visible:outline-emerald-700 ${
+                  className={`px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 min-h-[40px] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#FF385C] ${
                     isSelected
-                      ? 'bg-white text-slate-950 shadow-xs'
-                      : 'text-slate-600 hover:text-slate-900'
+                      ? 'bg-white text-[#222222] shadow-xs'
+                      : 'text-[#717171] hover:text-[#222222]'
                   }`}
                 >
                   {chapter.label}

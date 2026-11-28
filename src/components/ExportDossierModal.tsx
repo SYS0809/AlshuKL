@@ -44,22 +44,22 @@ export function ExportDossierModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="export-dossier-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-[2px]"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-2xl bg-white border border-slate-200 rounded-xl shadow-xl overflow-hidden flex flex-col max-h-[85vh]"
+        className="w-full max-w-2xl bg-white border border-[#DDDDDD] rounded-2xl shadow-xl overflow-hidden flex flex-col max-h-[85vh]"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-4">
+        <div className="px-6 py-4 border-b border-[#EBEBEB] flex items-center justify-between gap-4">
           <div>
             <h2
               id="export-dossier-title"
-              className="font-display text-xl font-semibold text-slate-950"
+              className="font-display text-xl font-semibold text-[#222222]"
             >
               AlshuKL Trip Dossier
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-[#717171] mt-0.5">
               Ready to paste into WhatsApp, email, or print for your Dec 12–20 trip.
             </p>
           </div>
@@ -67,26 +67,26 @@ export function ExportDossierModal({
             type="button"
             onClick={onClose}
             aria-label="Close export dossier dialog"
-            className="p-2 text-slate-500 hover:text-slate-950 rounded-lg hover:bg-slate-100 min-h-[40px] min-w-[40px] flex items-center justify-center cursor-pointer"
+            className="p-2 text-[#717171] hover:text-[#222222] rounded-full hover:bg-[#F7F7F7] min-h-[40px] min-w-[40px] flex items-center justify-center cursor-pointer"
           >
             <X className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
 
-        <div className="p-6 overflow-y-auto flex-1 bg-slate-50/70">
+        <div className="p-6 overflow-y-auto flex-1 bg-[#F7F7F7]">
           <pre
             data-testid="export-dossier-preview"
-            className="font-mono text-xs sm:text-[13px] leading-relaxed text-slate-800 whitespace-pre-wrap break-words bg-white border border-slate-200 rounded-lg p-4 sm:p-5"
+            className="font-mono text-xs sm:text-[13px] leading-relaxed text-[#222222] whitespace-pre-wrap break-words bg-white border border-[#EBEBEB] rounded-xl p-4 sm:p-5"
           >
             {summaryText}
           </pre>
         </div>
 
-        <div className="px-6 py-4 border-t border-slate-200 bg-white flex flex-wrap items-center justify-end gap-3">
+        <div className="px-6 py-4 border-t border-[#EBEBEB] bg-white flex flex-wrap items-center justify-end gap-3">
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-medium text-slate-700 hover:text-slate-950 border border-slate-300 rounded-lg transition-colors min-h-[40px] cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold text-[#222222] hover:bg-[#F7F7F7] border border-[#222222] rounded-lg transition-colors min-h-[40px] cursor-pointer"
           >
             <Printer className="w-4 h-4" aria-hidden="true" />
             <span>Print View</span>
@@ -95,7 +95,7 @@ export function ExportDossierModal({
           <button
             type="button"
             onClick={handleCopy}
-            className="inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-medium text-white bg-emerald-800 hover:bg-emerald-900 rounded-lg transition-colors min-h-[40px] cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-[#FF385C] hover:bg-[#E31C5F] rounded-lg transition-colors min-h-[40px] cursor-pointer"
           >
             {copied ? (
               <>

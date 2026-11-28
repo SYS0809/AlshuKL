@@ -241,7 +241,7 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8F9FA] text-slate-900">
+    <div className="min-h-screen flex flex-col bg-white text-[#222222]">
       {gmpQuotaExceeded && (
         <div className="bg-amber-50 border-b border-amber-200 text-amber-900 px-4 py-2.5 text-xs md:text-sm text-center sticky top-0 z-50 shadow-sm">
           <span>
@@ -293,6 +293,7 @@ export default function App() {
               onTogglePetronas={handleTogglePetronas}
               onAddCustomActivity={handleAddCustomActivity}
               onRemoveCustomActivity={handleRemoveCustomActivity}
+              onNavigateStays={() => handleSelectTab('stays')}
             />
           </>
         )}
@@ -327,10 +328,10 @@ export default function App() {
         )}
       </main>
 
-      <footer className="border-t border-slate-200 bg-white mt-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+      <footer className="border-t border-[#EBEBEB] bg-[#F7F7F7] mt-12">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#717171]">
           <p>
-            <span className="font-display font-semibold text-slate-900">
+            <span className="font-sans font-bold text-[#222222]">
               AlshuKL
             </span>{' '}
             <span aria-hidden="true">·</span> Malaysia Couple’s Itinerary · Dec

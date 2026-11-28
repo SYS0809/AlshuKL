@@ -240,12 +240,17 @@ export const ITINERARY_DAYS: ItineraryDay[] = [
     paceNote: 'Light arrival pace',
     heroImage: IMAGES.klHero,
     heroAlt: 'PETRONAS Twin Towers illuminated at twilight in Kuala Lumpur',
+    mapCenter: { x: 256, y: 404, lat: 3.1466, lng: 101.7113 },
     slots: [
       {
         id: 'd1-morning',
         timeOfDay: 'Morning',
         suggestedTime: '08:30 – 13:30',
         title: 'Fly New Delhi (DEL) to Kuala Lumpur (KUL)',
+        placeName: 'Indira Gandhi Intl → KLIA (KUL)',
+        placeCategory: 'International Flight',
+        transitToNext: '45 min immigration & baggage',
+        mapCoord: { x: 242, y: 434, lat: 2.7456, lng: 101.7072 },
         description:
           'Depart New Delhi for Kuala Lumpur. Keep your Malaysia Digital Arrival Card (MDAC) confirmation ready on your phone.',
         coupleTip: 'Pre-fill MDAC online 3 days before departure (Dec 9) so immigration takes minutes.',
@@ -255,6 +260,10 @@ export const ITINERARY_DAYS: ItineraryDay[] = [
         timeOfDay: 'Afternoon',
         suggestedTime: '14:30 – 17:30',
         title: 'Arrival Formalities & City Transfer',
+        placeName: 'KLIA Ekspres / Sedan Transfer',
+        placeCategory: 'Airport Transfer',
+        transitToNext: '55 min drive to Bukit Bintang',
+        mapCoord: { x: 249, y: 416, lat: 2.9311, lng: 101.7055 },
         description:
           'Clear customs at KLIA, activate your Malaysia eSIM or Grab card, and take a pre-arranged sedan or KLIA Ekspres train straight into central KL.',
         coupleTip: 'Skip taxi queues—pre-booked private transfer or Grab from KLIA takes ~55 mins door-to-door.',
@@ -264,6 +273,9 @@ export const ITINERARY_DAYS: ItineraryDay[] = [
         timeOfDay: 'Evening',
         suggestedTime: '19:00 – 21:30',
         title: 'Hotel Check-In & First-Night Bukit Bintang Dinner',
+        placeName: 'Bukit Bintang & Jalan Alor',
+        placeCategory: 'Dining & Stays',
+        mapCoord: { x: 260, y: 398, lat: 3.1458, lng: 101.7089 },
         description:
           'Unpack, freshen up, and keep the first evening unhurried with dinner near your hotel area.',
         coupleTip:
@@ -286,12 +298,17 @@ export const ITINERARY_DAYS: ItineraryDay[] = [
     paceNote: 'Balanced cultural & skyline day',
     heroImage: IMAGES.klHero,
     heroAlt: 'Kuala Lumpur city skyline and KLCC park water basin at twilight',
+    mapCenter: { x: 258, y: 392, lat: 3.153, lng: 101.705 },
     slots: [
       {
         id: 'd2-morning',
         timeOfDay: 'Morning',
         suggestedTime: '09:30 – 12:00',
         title: 'PETRONAS Twin Towers Sky Bridge & Observation Deck',
+        placeName: 'PETRONAS Twin Towers (KLCC)',
+        placeCategory: 'Iconic Landmark',
+        transitToNext: '12 min Grab / LRT to Pasar Seni',
+        mapCoord: { x: 268, y: 386, lat: 3.1579, lng: 101.7116 },
         description:
           'Step onto the double-decker Sky Bridge at Level 41 and take in sweeping 360° city views from the 86th-floor Observation Deck.',
         coupleTip: 'Early 9:30–10:00 AM slots offer the clearest visibility and shortest elevator lines.',
@@ -301,6 +318,10 @@ export const ITINERARY_DAYS: ItineraryDay[] = [
         timeOfDay: 'Afternoon',
         suggestedTime: '13:30 – 16:30',
         title: 'Central Market & Kasturi Walk Cultural Stroll',
+        placeName: 'Central Market & Kasturi Walk',
+        placeCategory: 'Heritage Market',
+        transitToNext: '6 min walk to Petaling Street',
+        mapCoord: { x: 247, y: 393, lat: 3.1456, lng: 101.6956 },
         description:
           'Browse Malaysian batik, pewter, and artisan souvenirs inside Central Market, then stroll shaded Kasturi Walk for local iced teh tarik and snacks.',
         coupleTip:
@@ -312,6 +333,9 @@ export const ITINERARY_DAYS: ItineraryDay[] = [
         timeOfDay: 'Evening',
         suggestedTime: '17:30 – 21:30',
         title: 'Petaling Street Market, Kwai Chai Hong & KLCC Fountains',
+        placeName: 'Petaling Street & Saloma Link',
+        placeCategory: 'Night Market & Views',
+        mapCoord: { x: 253, y: 400, lat: 3.144, lng: 101.6976 },
         description:
           'Soak up Chinatown street-food energy at Petaling Street Market and explore restored murals at Kwai Chai Hong before catching the Lake Symphony fountain show.',
         coupleTip:
@@ -334,6 +358,7 @@ export const ITINERARY_DAYS: ItineraryDay[] = [
     paceNote: 'Active rides + relaxed city evening',
     heroImage: IMAGES.klSuite,
     heroAlt: 'Kuala Lumpur evening city lights viewed from a contemporary high-rise room',
+    mapCenter: { x: 248, y: 395, lat: 3.112, lng: 101.66 },
     decisionGroup: 'day3_park',
     decisionPrompt: 'Choose your Day 3 Theme Park experience (updates live couple budget):',
     slots: [
@@ -342,6 +367,10 @@ export const ITINERARY_DAYS: ItineraryDay[] = [
         timeOfDay: 'Morning',
         suggestedTime: '10:00 – 13:30',
         title: 'Indoor Rides at Berjaya Times Square OR Full-Day Sunway Lagoon',
+        placeName: 'Berjaya Times Square / Sunway Lagoon',
+        placeCategory: 'Theme Park',
+        transitToNext: '20–25 min Grab across KL',
+        mapCoord: { x: 236, y: 402, lat: 3.0731, lng: 101.6077 },
         description:
           'Start with indoor rollercoasters right inside Bukit Bintang at Berjaya Times Square, or head 25 minutes out to Sunway Lagoon for 6 sprawling water & thrill zones.',
         coupleTip: 'Monday has much lighter queues than Sunday—ideal day for theme park coasters.',
@@ -351,6 +380,10 @@ export const ITINERARY_DAYS: ItineraryDay[] = [
         timeOfDay: 'Afternoon',
         suggestedTime: '14:00 – 17:30',
         title: 'Water Slides & Thrill Zones (or Optional Batu Caves Pairing)',
+        placeName: 'Sunway Surf Beach / Batu Caves',
+        placeCategory: 'Thrills & Culture',
+        transitToNext: '20 min Grab back to Pavilion KL',
+        mapCoord: { x: 252, y: 377, lat: 3.2379, lng: 101.684 },
         description:
           'If at Sunway Lagoon, enjoy the Surf Beach and Vuvuzela water ride. If doing Berjaya Times Square, use the spare afternoon for a quick Grab to the iconic rainbow stairs of Batu Caves.',
         coupleTip:
@@ -362,6 +395,9 @@ export const ITINERARY_DAYS: ItineraryDay[] = [
         timeOfDay: 'Evening',
         suggestedTime: '19:00 – 22:00',
         title: 'Bukit Bintang Shopping, Cafes & Rooftop Skyline Toast',
+        placeName: 'Pavilion KL & Bukit Bintang',
+        placeCategory: 'City Nightlife',
+        mapCoord: { x: 263, y: 397, lat: 3.1489, lng: 101.7133 },
         description:
           'Unwind along Pavilion KL and Bukit Bintang’s lively pedestrian avenues for specialty coffee, fashion browsing, and late-night desserts.',
         coupleTip:
@@ -385,12 +421,17 @@ export const ITINERARY_DAYS: ItineraryDay[] = [
     paceNote: 'Scenic transit + leisurely mountain evening',
     heroImage: IMAGES.gentingClouds,
     heroAlt: 'Awana SkyWay gondola gliding above misty emerald rainforest in Genting Highlands',
+    mapCenter: { x: 292, y: 344, lat: 3.413, lng: 101.787 },
     slots: [
       {
         id: 'd4-morning',
         timeOfDay: 'Morning',
         suggestedTime: '09:30 – 12:30',
         title: 'Scenic Transfer from Kuala Lumpur to Genting Highlands',
+        placeName: 'Gohtong Jaya Mountain Base',
+        placeCategory: 'Mountain Transit',
+        transitToNext: '5 min to Awana SkyWay station',
+        mapCoord: { x: 281, y: 356, lat: 3.3924, lng: 101.771 },
         description:
           'Check out of your KL hotel and take a private car or Awana express bus winding up the lush Titiwangsa mountain range.',
         coupleTip: 'Pack a light jacket or cardigan in your daypack—temperatures drop 12°C once you reach the summit.',
@@ -400,6 +441,10 @@ export const ITINERARY_DAYS: ItineraryDay[] = [
         timeOfDay: 'Afternoon',
         suggestedTime: '14:00 – 17:00',
         title: 'Awana SkyWay Ride & Chin Swee Caves Temple Stop',
+        placeName: 'Awana SkyWay & Chin Swee Temple',
+        placeCategory: 'Cable Car & Views',
+        transitToNext: '10 min gondola ride to Summit',
+        mapCoord: { x: 289, y: 346, lat: 3.4083, lng: 101.7867 },
         description:
           'Glide above 130-million-year-old rainforest canopy on Awana SkyWay. Keep your ticket handy to hop off free at the mid-station for Chin Swee Pagoda views.',
         coupleTip:
@@ -411,6 +456,9 @@ export const ITINERARY_DAYS: ItineraryDay[] = [
         timeOfDay: 'Evening',
         suggestedTime: '18:30 – 21:30',
         title: 'SkyAvenue Dining, SkySymphony & Mountain Night Air',
+        placeName: 'SkyAvenue & Resorts World Genting',
+        placeCategory: 'Highland Dining',
+        mapCoord: { x: 298, y: 337, lat: 3.4234, lng: 101.7931 },
         description:
           'Stroll through SkyAvenue and Resorts World Genting for steaming highland hotpot, cozy desserts, and the animated SkySymphony chandelier show.',
         coupleTip:
@@ -433,6 +481,7 @@ export const ITINERARY_DAYS: ItineraryDay[] = [
     paceNote: 'Balanced thrill day + cozy evening',
     heroImage: IMAGES.gentingClouds,
     heroAlt: 'Misty mountain canopy and cable car ridges in Genting Highlands',
+    mapCenter: { x: 296, y: 339, lat: 3.423, lng: 101.793 },
     decisionGroup: 'day5_genting',
     decisionPrompt: 'Choose your Day 5 Genting Ride Pass (updates live couple budget):',
     slots: [
@@ -441,6 +490,10 @@ export const ITINERARY_DAYS: ItineraryDay[] = [
         timeOfDay: 'Morning',
         suggestedTime: '10:30 – 14:00',
         title: 'Genting SkyWorlds Outdoor Theme Park + Cable Car',
+        placeName: 'Genting SkyWorlds Theme Park',
+        placeCategory: 'Outdoor Theme Park',
+        transitToNext: '4 min indoor walkway to Skytropolis',
+        mapCoord: { x: 301, y: 335, lat: 3.4214, lng: 101.7945 },
         description:
           'Enter right at opening for outdoor rides across Andromeda Base, Ice Age, and Rio worlds while morning mountain skies are clearest.',
         coupleTip: 'Arrive by 10:15 AM and book Virtual Queue reservations inside the SkyWorlds app as soon as tickets scan.',
@@ -450,6 +503,10 @@ export const ITINERARY_DAYS: ItineraryDay[] = [
         timeOfDay: 'Afternoon',
         suggestedTime: '14:30 – 17:30',
         title: 'Skytropolis Indoor Rides or Genting Premium Outlets Coffee Break',
+        placeName: 'Skytropolis Indoor Theme Park',
+        placeCategory: 'Indoor Rides',
+        transitToNext: '5 min walk inside First World Plaza',
+        mapCoord: { x: 292, y: 342, lat: 3.4241, lng: 101.7959 },
         description:
           'Transition indoors to Skytropolis for retro-futuristic indoor coasters and bumper cars, or take the SkyWay down to Genting Highlands Premium Outlets for open-air shopping.',
         coupleTip: 'Indoor Skytropolis is completely weather-proof if afternoon mountain showers drift through.',
@@ -459,6 +516,9 @@ export const ITINERARY_DAYS: ItineraryDay[] = [
         timeOfDay: 'Evening',
         suggestedTime: '19:00 – 21:00',
         title: 'Unhurried Mountain-View Dinner & Early Rest',
+        placeName: 'SkyAvenue Terrace & Highland Hotel',
+        placeCategory: 'Mountain Rest',
+        mapCoord: { x: 285, y: 349, lat: 3.418, lng: 101.791 },
         description:
           'Keep the evening unhurried with warm comfort food near your hotel and pack your beachwear on top for tomorrow’s island flight.',
         coupleTip:
@@ -482,12 +542,17 @@ export const ITINERARY_DAYS: ItineraryDay[] = [
     paceNote: 'Transit + slow coastal unwind',
     heroImage: IMAGES.pantaiSunset,
     heroAlt: 'Couple walking along serene Pantai Tengah beach at golden sunset in Langkawi',
+    mapCenter: { x: 112, y: 120, lat: 6.278, lng: 99.729 },
     slots: [
       {
         id: 'd6-morning',
         timeOfDay: 'Morning',
         suggestedTime: '08:30 – 13:00',
         title: 'Checkout & Flight Onward to Langkawi (LGK)',
+        placeName: 'KLIA → Langkawi Airport (LGK)',
+        placeCategory: 'Domestic Flight',
+        transitToNext: '20 min coastal drive to Pantai Tengah',
+        mapCoord: { x: 108, y: 117, lat: 6.3297, lng: 99.7287 },
         description:
           'Leave Genting with comfortable buffer time for KLIA/Subang Airport, then take the breezy 1-hour domestic hop to Langkawi.',
         coupleTip: 'Allow ~1 hr 45 mins road transfer from Genting to KLIA so airport check-in stays stress-free.',
@@ -497,6 +562,10 @@ export const ITINERARY_DAYS: ItineraryDay[] = [
         timeOfDay: 'Afternoon',
         suggestedTime: '14:30 – 17:00',
         title: 'Private Airport Transfer & Island Resort Check-In',
+        placeName: 'Pantai Tengah Beach Resort',
+        placeCategory: 'Beach Stay',
+        transitToNext: '3 min walk onto the sand',
+        mapCoord: { x: 114, y: 129, lat: 6.2768, lng: 99.7302 },
         description:
           'Meet your pre-booked LGK private driver straight to your beach hotel in Pantai Tengah, change into linen and flip-flops, and unwind by the pool.',
         coupleTip: 'Pantai Tengah is quieter and more romantic than neighboring Pantai Cenang, yet just a 5-min Grab away.',
@@ -506,6 +575,9 @@ export const ITINERARY_DAYS: ItineraryDay[] = [
         timeOfDay: 'Evening',
         suggestedTime: '18:15 – 21:00',
         title: 'Pantai Tengah Golden Sunset & Seaside Dinner',
+        placeName: 'Hidden Langkawi & Pantai Tengah Shore',
+        placeCategory: 'Sunset Beachfront',
+        mapCoord: { x: 110, y: 132, lat: 6.2752, lng: 99.7285 },
         description:
           'Watch the Andaman sun melt behind limestone islands along Pantai Tengah, followed by grilled seafood and fresh coconuts by the waves.',
         coupleTip:
@@ -528,6 +600,7 @@ export const ITINERARY_DAYS: ItineraryDay[] = [
     paceNote: 'Signature views + slow resort evening',
     heroImage: IMAGES.langkawiSkybridge,
     heroAlt: 'Curved Langkawi SkyBridge suspended over tropical rainforest and turquoise Andaman Sea',
+    mapCenter: { x: 96, y: 104, lat: 6.386, lng: 99.662 },
     decisionGroup: 'day7_skycab',
     decisionPrompt: 'Choose your Day 7 SkyCab & SkyBridge style (updates live couple budget):',
     slots: [
@@ -536,6 +609,10 @@ export const ITINERARY_DAYS: ItineraryDay[] = [
         timeOfDay: 'Morning',
         suggestedTime: '09:00 – 12:30',
         title: 'Langkawi SkyCab & Oriental Village Ascent',
+        placeName: 'Oriental Village & SkyCab Base',
+        placeCategory: 'Cable Car',
+        transitToNext: '15 min steep mountain gondola',
+        mapCoord: { x: 96, y: 106, lat: 6.3711, lng: 99.6716 },
         description:
           'Take your Langkawi Private Tour with Sky Bridge & Cable Car—or arrive early at Oriental Village independently—to ride the steep gondola up Mount Mat Cincang.',
         coupleTip: 'Morning slots between 9:00–10:30 AM give crisp Andaman visibility and avoid midday heat.',
@@ -545,6 +622,10 @@ export const ITINERARY_DAYS: ItineraryDay[] = [
         timeOfDay: 'Afternoon',
         suggestedTime: '12:30 – 16:00',
         title: 'Walk the Suspended SkyBridge & Scenic Viewpoints',
+        placeName: 'Langkawi SkyBridge (Mt. Mat Cincang)',
+        placeCategory: 'Mountain Panorama',
+        transitToNext: '25 min coastal drive back south',
+        mapCoord: { x: 90, y: 97, lat: 6.3863, lng: 99.6622 },
         description:
           'Cross the 125-meter curved pedestrian SkyBridge floating above virgin jungle canopy with views stretching toward southern Thailand, then explore Oriental Village.',
         coupleTip:
@@ -556,6 +637,9 @@ export const ITINERARY_DAYS: ItineraryDay[] = [
         timeOfDay: 'Evening',
         suggestedTime: '17:30 – 21:00',
         title: 'Resort Pool Downtime & Duty-Free Cenang Browsing',
+        placeName: 'Pantai Cenang Duty-Free Walk',
+        placeCategory: 'Shopping & Resort',
+        mapCoord: { x: 109, y: 124, lat: 6.2921, lng: 99.7277 },
         description:
           'Return for a quiet swim at your resort before a gentle evening walk for duty-free chocolates, island boutiques, and sunset cocktails.',
         coupleTip: 'Langkawi is a duty-free island—stock up on artisanal chocolates and travel gifts at The Zon or Coco Valley.',
@@ -577,6 +661,7 @@ export const ITINERARY_DAYS: ItineraryDay[] = [
     paceNote: 'Nature adventure + unhurried beach farewell',
     heroImage: IMAGES.pantaiSunset,
     heroAlt: 'Calm amber Andaman Sea at golden sunset along Pantai Tengah cove',
+    mapCenter: { x: 126, y: 106, lat: 6.404, lng: 99.858 },
     decisionGroup: 'day8_nature',
     decisionPrompt: 'Choose your Day 8 Mangrove Nature Experience (updates live couple budget):',
     slots: [
@@ -585,6 +670,10 @@ export const ITINERARY_DAYS: ItineraryDay[] = [
         timeOfDay: 'Morning',
         suggestedTime: '09:00 – 13:00',
         title: 'Guided Mangrove Kayaking OR 3-Hour Mangrove Boat Tour',
+        placeName: 'Kilim Karst Geoforest Park',
+        placeCategory: 'Mangrove Nature',
+        transitToNext: '30 min island drive west',
+        mapCoord: { x: 134, y: 98, lat: 6.4048, lng: 99.8585 },
         description:
           'Paddle silently beside mangrove roots and Brahminy kites on the Sunset Kayaking Adventure, or glide comfortably through limestone caves on the 3-Hour Mangrove Boat Tour.',
         coupleTip: 'Bring reef-safe sunscreen, dry bag for phones, and polarized sunglasses for spotting sea eagles.',
@@ -594,6 +683,10 @@ export const ITINERARY_DAYS: ItineraryDay[] = [
         timeOfDay: 'Afternoon',
         suggestedTime: '14:30 – 17:00',
         title: 'Optional Seven Wells Waterfall (Telaga Tujuh) or Couples Spa',
+        placeName: 'Seven Wells Waterfall / Beach Spa',
+        placeCategory: 'Rainforest & Spa',
+        transitToNext: '20 min drive to Pantai Tengah headland',
+        mapCoord: { x: 102, y: 103, lat: 6.3834, lng: 99.674 },
         description:
           'Stop by the cool rainforest cascades of Seven Wells Waterfall if you still have energy—or leave the afternoon completely open for a beachside couples massage.',
         coupleTip:
@@ -605,6 +698,9 @@ export const ITINERARY_DAYS: ItineraryDay[] = [
         timeOfDay: 'Evening',
         suggestedTime: '18:30 – 21:30',
         title: 'Farewell Sunset Dinner at Pantai Tengah',
+        placeName: 'The Cliff & Pantai Tengah Headland',
+        placeCategory: 'Farewell Dinner',
+        mapCoord: { x: 113, y: 131, lat: 6.2775, lng: 99.7279 },
         description:
           'Toast your 8-night Malaysia journey with an unhurried seaside farewell dinner and starlit walk along the shoreline.',
         coupleTip:
@@ -628,12 +724,17 @@ export const ITINERARY_DAYS: ItineraryDay[] = [
     paceNote: 'Relaxed departure',
     heroImage: IMAGES.langkawiSkybridge,
     heroAlt: 'Panoramic turquoise Langkawi coastline and rainforest hills',
+    mapCenter: { x: 110, y: 120, lat: 6.31, lng: 99.73 },
     slots: [
       {
         id: 'd9-morning',
         timeOfDay: 'Morning',
         suggestedTime: '08:00 – 11:30',
         title: 'Slow Breakfast & Final Beach or Pool Dip',
+        placeName: 'Pantai Tengah Shoreline',
+        placeCategory: 'Morning Unwind',
+        transitToNext: '20 min drive to LGK Airport',
+        mapCoord: { x: 115, y: 128, lat: 6.2768, lng: 99.7302 },
         description:
           'Sleep in, linger over tropical fruit and Malaysian kopi, and enjoy one last peaceful hour by the water before checkout.',
         coupleTip: 'Double-check duty-free liquid limits if connecting through KLIA to New Delhi.',
@@ -643,6 +744,10 @@ export const ITINERARY_DAYS: ItineraryDay[] = [
         timeOfDay: 'Afternoon',
         suggestedTime: '12:30 – 18:00',
         title: 'Airport Transfer & Fly Langkawi toward New Delhi',
+        placeName: 'Langkawi International Airport (LGK)',
+        placeCategory: 'Return Flight',
+        transitToNext: 'Connect via KLIA → New Delhi',
+        mapCoord: { x: 106, y: 117, lat: 6.3297, lng: 99.7287 },
         description:
           'Take a comfortable Grab or pre-arranged car to Langkawi Airport (LGK) for your return flight home via Kuala Lumpur.',
       },
@@ -651,6 +756,9 @@ export const ITINERARY_DAYS: ItineraryDay[] = [
         timeOfDay: 'Evening',
         suggestedTime: '20:30 – 23:30',
         title: 'Arrive Home in New Delhi',
+        placeName: 'New Delhi (DEL)',
+        placeCategory: 'Arrival Home',
+        mapCoord: { x: 244, y: 432, lat: 2.7456, lng: 101.7072 },
         description:
           'Land back in New Delhi after nine days spanning skyline spires, cool highland mist, and Andaman sunsets.',
       },

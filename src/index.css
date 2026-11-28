@@ -10,6 +10,8 @@
   html {
     font-family: var(--font-sans);
     scroll-behavior: smooth;
+    background-color: #ffffff;
+    color: #222222;
   }
 
   h1,
@@ -43,6 +45,6 @@
   }
   body {
     background: #ffffff !important;
-    color: #0f172a !important;
+    color: #222222 !important;
   }
 }
