@@ -1,0 +1,6 @@
+{
+  "name": "AlshuKL",
+  "description": "Couple's 8-night Malaysia travel dossier and interactive itinerary for Kuala Lumpur, Genting Highlands, and Langkawi (Dec 12–20, 2026).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
