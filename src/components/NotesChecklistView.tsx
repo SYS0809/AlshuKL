@@ -1,10 +1,13 @@
 import { useState, type FormEvent } from 'react';
 import { Check, Plus, Trash2 } from 'lucide-react';
 import { TRAVEL_TIPS } from '../data/tripData';
+import type { MalaysiaWeatherState } from '../hooks/useMalaysiaWeather';
 import type { ChecklistItem, TripState } from '../types/trip';
+import { WeatherPackingSummary } from './WeatherPackingSummary';
 
 interface NotesChecklistViewProps {
   state: TripState;
+  weather: MalaysiaWeatherState;
   onToggleChecklistItem: (id: string) => void;
   onAddChecklistItem: (
     category: ChecklistItem['category'],
@@ -23,6 +26,7 @@ const CATEGORIES: ChecklistItem['category'][] = [
 
 export function NotesChecklistView({
   state,
+  weather,
   onToggleChecklistItem,
   onAddChecklistItem,
   onRemoveChecklistItem,
@@ -95,6 +99,13 @@ export function NotesChecklistView({
           ))}
         </div>
       </div>
+
+      {/* Live Weather & December Packing Summary */}
+      <WeatherPackingSummary
+        weather={weather}
+        checklist={state.checklist}
+        onAddChecklistItem={onAddChecklistItem}
+      />
 
       {/* Checklist + Shared Couple Notes Two-Column Split */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">

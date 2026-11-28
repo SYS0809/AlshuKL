@@ -7,7 +7,9 @@ import { ItineraryView } from './components/ItineraryView';
 import { NotesChecklistView } from './components/NotesChecklistView';
 import { RouteChapterBar } from './components/RouteChapterBar';
 import { StaysTransitView } from './components/StaysTransitView';
+import { WeatherPackingSummary } from './components/WeatherPackingSummary';
 import { DEFAULT_TRIP_STATE, ITINERARY_DAYS } from './data/tripData';
+import { useMalaysiaWeather } from './hooks/useMalaysiaWeather';
 import type {
   ActiveTab,
   ChecklistItem,
@@ -57,6 +59,14 @@ export default function App() {
     DestinationId | 'all'
   >('all');
   const [exportOpen, setExportOpen] = useState(false);
+  const [gmpQuotaExceeded, setGmpQuotaExceeded] = useState(false);
+  const malaysiaWeather = useMalaysiaWeather();
+
+  useEffect(() => {
+    const onQuotaExceeded = () => setGmpQuotaExceeded(true);
+    window.addEventListener('gmp-quota-exceeded', onQuotaExceeded);
+    return () => window.removeEventListener('gmp-quota-exceeded', onQuotaExceeded);
+  }, []);
 
   useEffect(() => {
     try {
@@ -232,6 +242,23 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F8F9FA] text-slate-900">
+      {gmpQuotaExceeded && (
+        <div className="bg-amber-50 border-b border-amber-200 text-amber-900 px-4 py-2.5 text-xs md:text-sm text-center sticky top-0 z-50 shadow-sm">
+          <span>
+            Google Maps Platform quota reached. If you are the app owner, visit{' '}
+            <a
+              href="https://developers.google.com/maps/ai/ai-studio?utm_campaign=gmp_mcp_codeassist_v1_aistudio#quota_exceeded_errors"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline font-semibold text-amber-950 hover:text-amber-800"
+            >
+              maps developer site
+            </a>{' '}
+            for instructions to update your account.
+          </span>
+        </div>
+      )}
+
       <Header
         activeTab={activeTab}
         onSelectTab={handleSelectTab}
@@ -250,6 +277,12 @@ export default function App() {
             <RouteChapterBar
               activeDestinationFilter={destinationFilter}
               onFilterChange={handleDestinationFilter}
+            />
+            <WeatherPackingSummary
+              weather={malaysiaWeather}
+              checklist={tripState.checklist}
+              onAddChecklistItem={handleAddChecklistItem}
+              compact
             />
             <ItineraryView
               state={tripState}
@@ -285,6 +318,7 @@ export default function App() {
         {activeTab === 'notes' && (
           <NotesChecklistView
             state={tripState}
+            weather={malaysiaWeather}
             onToggleChecklistItem={handleToggleChecklistItem}
             onAddChecklistItem={handleAddChecklistItem}
             onRemoveChecklistItem={handleRemoveChecklistItem}
