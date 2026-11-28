@@ -3,11 +3,8 @@ import {
   Check,
   ChevronDown,
   ChevronUp,
-  CloudRain,
   Plus,
   RefreshCw,
-  Sun,
-  Wind,
 } from 'lucide-react';
 import type { MalaysiaWeatherState } from '../hooks/useMalaysiaWeather';
 import type { ChecklistItem, DestinationId } from '../types/trip';
@@ -26,7 +23,6 @@ interface WeatherPackingSummaryProps {
     label: string,
     detail: string
   ) => void;
-  compact?: boolean;
 }
 
 const DEST_ORDER: DestinationId[] = ['kl', 'genting', 'langkawi'];
@@ -35,7 +31,6 @@ export function WeatherPackingSummary({
   weather,
   checklist,
   onAddChecklistItem,
-  compact = false,
 }: WeatherPackingSummaryProps) {
   const [unit, setUnit] = useState<TempUnit>('C');
   const [expandedDest, setExpandedDest] = useState<DestinationId | null>(null);
@@ -53,37 +48,31 @@ export function WeatherPackingSummary({
 
   return (
     <section
-      aria-label="Real-time weather and December packing summary"
+      aria-label="December weather and packing summary"
       data-testid="weather-packing-summary"
-      className={compact ? 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-2' : ''}
+      className="bg-[#F7F7F7]/70 border-b border-[#EBEBEB]"
     >
-      <div className="bg-white border border-[#EBEBEB] rounded-2xl p-4 sm:p-7">
-        {/* Header Bar */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-5 border-b border-[#EBEBEB]">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5">
           <div>
-            <p className="text-xs font-semibold text-[#FF385C]">
-              Three-Climate Weather &amp; Packing Guide
-              {weather.status === 'live' && formattedUpdated
-                ? ` · Live Google Weather · Updated ${formattedUpdated}`
-                : weather.status === 'loading'
-                ? ' · Syncing live conditions'
-                : ' · Expected December Climate Benchmarks'}
-            </p>
-            <h2 className="mt-1 font-display text-xl sm:text-2xl font-semibold text-[#222222] tracking-tight">
-              Expected December Temperatures Across Your Route
+            <h2 className="font-display text-xl sm:text-2xl font-semibold text-[#222222] tracking-tight">
+              December Weather &amp; Packing
             </h2>
-            <p className="mt-1 text-xs sm:text-sm text-[#717171] max-w-2xl">
-              Compare live readings alongside typical mid-December highs and lows across Kuala
-              Lumpur, cool 1,740 m Genting Highlands, and coastal Langkawi so you pack right
-              for every leg.
+            <p className="mt-1 text-xs sm:text-sm text-[#717171]">
+              Expected mid-December temperatures alongside live conditions
+              {weather.status === 'live' && formattedUpdated
+                ? ` · Updated ${formattedUpdated}`
+                : weather.status === 'loading'
+                ? ' · Updating'
+                : ''}
             </p>
           </div>
 
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
             <div
               role="group"
               aria-label="Temperature unit"
-              className="flex items-center gap-1 p-1 bg-[#F7F7F7] border border-[#EBEBEB] rounded-lg"
+              className="flex items-center gap-0.5 p-0.5 bg-white border border-[#DDDDDD] rounded-lg"
             >
               <button
                 type="button"
@@ -91,7 +80,7 @@ export function WeatherPackingSummary({
                 aria-pressed={unit === 'C'}
                 className={`px-3 py-1.5 text-xs font-mono font-semibold rounded-md transition-colors min-h-[36px] cursor-pointer ${
                   unit === 'C'
-                    ? 'bg-white text-[#222222] shadow-xs'
+                    ? 'bg-[#222222] text-white'
                     : 'text-[#717171] hover:text-[#222222]'
                 }`}
               >
@@ -103,7 +92,7 @@ export function WeatherPackingSummary({
                 aria-pressed={unit === 'F'}
                 className={`px-3 py-1.5 text-xs font-mono font-semibold rounded-md transition-colors min-h-[36px] cursor-pointer ${
                   unit === 'F'
-                    ? 'bg-white text-[#222222] shadow-xs'
+                    ? 'bg-[#222222] text-white'
                     : 'text-[#717171] hover:text-[#222222]'
                 }`}
               >
@@ -115,8 +104,8 @@ export function WeatherPackingSummary({
               type="button"
               onClick={weather.refresh}
               disabled={weather.status === 'loading'}
-              aria-label="Refresh live weather conditions"
-              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#222222] hover:bg-[#F7F7F7] bg-white border border-[#DDDDDD] hover:border-[#222222] rounded-lg transition-colors whitespace-nowrap shrink-0 min-h-[40px] disabled:opacity-50 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#FF385C]"
+              aria-label="Refresh live weather"
+              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#222222] hover:bg-white bg-white border border-[#DDDDDD] hover:border-[#222222] rounded-lg transition-colors whitespace-nowrap shrink-0 min-h-[40px] disabled:opacity-50 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#FF385C]"
             >
               <RefreshCw
                 className={`w-3.5 h-3.5 ${
@@ -129,18 +118,13 @@ export function WeatherPackingSummary({
           </div>
         </div>
 
-        {/* Non-intrusive fallback notice if live weather could not load */}
         {weather.status === 'fallback' && weather.errorMessage && (
-          <p className="mt-4 text-xs text-[#484848] bg-[#F7F7F7] border border-[#EBEBEB] rounded-xl px-3.5 py-2.5">
+          <p className="mb-4 text-xs text-[#717171]">
             {weather.errorMessage}
           </p>
         )}
 
-        {/* 3-Destination Weather & Packing Grid (Swipe-snap on mobile, 3 columns on desktop) */}
-        <p className="mt-4 text-[11px] font-medium text-[#717171] lg:hidden">
-          Swipe left/right for Kuala Lumpur, Genting &amp; Langkawi
-        </p>
-        <div className="mt-2.5 lg:mt-6 flex lg:grid lg:grid-cols-3 gap-4 lg:gap-5 overflow-x-auto lg:overflow-visible snap-x snap-mandatory pb-2 lg:pb-0 -mx-1 px-1 lg:mx-0 lg:px-0 no-scrollbar">
+        <div className="flex lg:grid lg:grid-cols-3 gap-4 overflow-x-auto lg:overflow-visible snap-x snap-mandatory pb-1 lg:pb-0 -mx-1 px-1 lg:mx-0 lg:px-0 no-scrollbar">
           {DEST_ORDER.map((destId) => {
             const profile = DECEMBER_CLIMATE_PROFILES[destId];
             const live = weather.data[destId];
@@ -150,30 +134,26 @@ export function WeatherPackingSummary({
               <div
                 key={destId}
                 data-testid={`weather-card-${destId}`}
-                className="w-[84vw] max-w-[330px] sm:w-[340px] lg:w-auto lg:max-w-none shrink-0 snap-center border border-[#EBEBEB] rounded-2xl p-4 sm:p-5 flex flex-col justify-between bg-[#F7F7F7]/60"
+                className="w-[84vw] max-w-[330px] sm:w-[340px] lg:w-auto lg:max-w-none shrink-0 snap-center bg-white border border-[#EBEBEB] rounded-2xl p-4 sm:p-5 flex flex-col justify-between"
               >
                 <div>
-                  {/* Quiet Metadata Header (Zero Pills) */}
                   <div className="flex items-baseline justify-between gap-2 text-xs text-[#717171]">
-                    <span className="font-mono tabular-nums text-[#FF385C] font-semibold">
+                    <span className="font-mono tabular-nums text-[#FF385C] font-semibold whitespace-nowrap shrink-0">
                       {profile.stayWindow}
                     </span>
                     <span className="truncate">{profile.elevationNote}</span>
                   </div>
 
-                  <h3 className="mt-1.5 text-lg font-semibold text-[#222222]">
+                  <h3 className="mt-1 text-base sm:text-lg font-semibold text-[#222222]">
                     {profile.name}
                   </h3>
 
-                  {/* Live Now vs Expected December Split */}
-                  <div className="mt-4 grid grid-cols-2 gap-4 py-3.5 border-y border-[#EBEBEB]">
+                  <div className="mt-3.5 grid grid-cols-2 gap-4 py-3 border-y border-[#EBEBEB]">
                     <div>
-                      <p className="text-[11px] font-medium text-[#717171]">
-                        Expected Dec 12–20
-                      </p>
+                      <p className="text-[11px] text-[#717171]">Expected Dec</p>
                       <p
                         data-testid={`dec-range-${destId}`}
-                        className="mt-0.5 font-mono text-base sm:text-lg font-semibold text-[#222222] tabular-nums whitespace-nowrap"
+                        className="mt-0.5 font-mono text-base font-semibold text-[#222222] tabular-nums whitespace-nowrap"
                       >
                         {formatTempRange(profile.decLowC, profile.decHighC, unit)}
                       </p>
@@ -183,19 +163,17 @@ export function WeatherPackingSummary({
                     </div>
 
                     <div className="border-l border-[#EBEBEB] pl-4">
-                      <p className="text-[11px] font-medium text-[#717171]">
-                        Live Right Now
-                      </p>
+                      <p className="text-[11px] text-[#717171]">Live Now</p>
                       {weather.status === 'loading' ? (
                         <div className="mt-1.5 space-y-1.5" aria-busy="true">
                           <div className="h-5 w-16 bg-[#EBEBEB] rounded animate-pulse" />
-                          <div className="h-3 w-24 bg-[#EBEBEB]/70 rounded animate-pulse" />
+                          <div className="h-3 w-20 bg-[#EBEBEB]/70 rounded animate-pulse" />
                         </div>
                       ) : live && live.currentTempC !== null ? (
                         <>
                           <p
                             data-testid={`live-temp-${destId}`}
-                            className="mt-0.5 font-mono text-base sm:text-lg font-semibold text-[#FF385C] tabular-nums whitespace-nowrap"
+                            className="mt-0.5 font-mono text-base font-semibold text-[#FF385C] tabular-nums whitespace-nowrap"
                           >
                             {formatTemp(live.currentTempC, unit)}
                             {live.feelsLikeC !== null && (
@@ -205,7 +183,7 @@ export function WeatherPackingSummary({
                             )}
                           </p>
                           <p className="mt-0.5 text-[11px] text-[#484848] truncate">
-                            {live.conditionText ?? 'Observed now'}
+                            {live.conditionText ?? 'Observed'}
                           </p>
                         </>
                       ) : (
@@ -221,44 +199,27 @@ export function WeatherPackingSummary({
                     </div>
                   </div>
 
-                  {/* Live Environmental Details (Humidity, Rain Chance, Wind) */}
                   {live &&
                     (live.humidityPct !== null ||
                       live.rainProbPct !== null ||
                       live.windKmh !== null) && (
-                      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#484848] font-mono tabular-nums">
-                        {live.humidityPct !== null && (
-                          <span className="inline-flex items-center gap-1">
-                            <Sun className="w-3.5 h-3.5 text-[#717171]" aria-hidden="true" />
-                            RH {live.humidityPct}%
-                          </span>
-                        )}
-                        {live.rainProbPct !== null && (
-                          <span className="inline-flex items-center gap-1">
-                            <CloudRain
-                              className="w-3.5 h-3.5 text-[#717171]"
-                              aria-hidden="true"
-                            />
-                            Rain {live.rainProbPct}%
-                          </span>
-                        )}
-                        {live.windKmh !== null && (
-                          <span className="inline-flex items-center gap-1">
-                            <Wind className="w-3.5 h-3.5 text-[#717171]" aria-hidden="true" />
-                            {Math.round(live.windKmh)} km/h
-                          </span>
-                        )}
-                      </div>
+                      <p className="mt-2.5 text-xs text-[#717171] font-mono tabular-nums">
+                        {[
+                          live.humidityPct !== null ? `RH ${live.humidityPct}%` : null,
+                          live.rainProbPct !== null ? `Rain ${live.rainProbPct}%` : null,
+                          live.windKmh !== null ? `${Math.round(live.windKmh)} km/h` : null,
+                        ]
+                          .filter(Boolean)
+                          .join(' · ')}
+                      </p>
                     )}
 
-                  {/* December Context & Packing Guidance */}
-                  <p className="mt-3 text-xs sm:text-sm text-[#484848] leading-relaxed">
+                  <p className="mt-2.5 text-xs text-[#484848] leading-relaxed">
                     {profile.decSummary}
                   </p>
 
-                  {/* Optional Expandable 5-Day Live Forecast Outlook */}
                   {live && live.dailyOutlook.length > 0 && (
-                    <div className="mt-3">
+                    <div className="mt-2.5">
                       <button
                         type="button"
                         onClick={() =>
@@ -268,7 +229,7 @@ export function WeatherPackingSummary({
                         className="inline-flex items-center gap-1 text-xs font-semibold text-[#222222] underline underline-offset-4 hover:text-[#FF385C] py-1 cursor-pointer"
                       >
                         <span>
-                          {isExpanded ? 'Hide 5-day forecast' : 'View 5-day live forecast'}
+                          {isExpanded ? 'Hide 5-day forecast' : '5-day forecast'}
                         </span>
                         {isExpanded ? (
                           <ChevronUp className="w-3.5 h-3.5" aria-hidden="true" />
@@ -301,10 +262,9 @@ export function WeatherPackingSummary({
                   )}
                 </div>
 
-                {/* Actionable Packing Gear Quick-Add */}
-                <div className="mt-4 pt-3.5 border-t border-[#EBEBEB]">
+                <div className="mt-3.5 pt-3 border-t border-[#EBEBEB]">
                   <p className="text-xs font-semibold text-[#222222] mb-2">
-                    Pack for {profile.name}: {profile.packingHeadline}
+                    Pack: {profile.packingHeadline}
                   </p>
                   <div className="space-y-1.5">
                     {profile.packingItems.map((gear) => {
@@ -319,10 +279,10 @@ export function WeatherPackingSummary({
                           onClick={() =>
                             onAddChecklistItem(gear.category, gear.label, gear.detail)
                           }
-                          className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 text-left text-xs rounded-lg border transition-colors min-h-[44px] ${
+                          className={`w-full flex items-center justify-between gap-2 px-3 py-2 text-left text-xs rounded-lg border transition-colors min-h-[40px] ${
                             alreadyAdded
                               ? 'bg-[#EBF7EE] border-[#008A05]/25 text-[#008A05] cursor-default'
-                              : 'bg-white border-[#DDDDDD] hover:border-[#222222] text-[#222222] cursor-pointer'
+                              : 'bg-[#F7F7F7]/70 border-[#EBEBEB] hover:border-[#222222] hover:bg-white text-[#222222] cursor-pointer'
                           }`}
                         >
                           <span className="truncate">{gear.label}</span>
@@ -330,7 +290,7 @@ export function WeatherPackingSummary({
                             {alreadyAdded ? (
                               <>
                                 <Check className="w-3.5 h-3.5" aria-hidden="true" />
-                                <span>In List</span>
+                                <span>Added</span>
                               </>
                             ) : (
                               <>

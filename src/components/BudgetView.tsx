@@ -59,15 +59,11 @@ export function BudgetView({
       {/* Top Controls & Summary */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 pb-6 border-b border-[#EBEBEB]">
         <div>
-          <p className="text-xs font-semibold text-[#FF385C]">
-            Mid-Range Couple Budget Ledger
-          </p>
-          <h2 className="mt-1 font-display text-2xl sm:text-3xl font-semibold text-[#222222] tracking-tight">
-            Live Trip Cost Breakdown
+          <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#222222] tracking-tight">
+            Trip Budget
           </h2>
-          <p className="mt-1.5 text-sm text-[#717171] max-w-2xl">
-            Updates automatically as you switch theme parks, cable-car tours, hotel upgrades,
-            or custom couple stops.
+          <p className="mt-1 text-sm text-[#717171]">
+            Updates live as you change stays, flights, parks, or custom stops.
           </p>
         </div>
 

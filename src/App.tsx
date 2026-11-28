@@ -5,7 +5,6 @@ import { Header } from './components/Header';
 import { HeroSection } from './components/HeroSection';
 import { ItineraryView } from './components/ItineraryView';
 import { NotesChecklistView } from './components/NotesChecklistView';
-import { RouteChapterBar } from './components/RouteChapterBar';
 import { StaysTransitView } from './components/StaysTransitView';
 import { WeatherPackingSummary } from './components/WeatherPackingSummary';
 import { DEFAULT_TRIP_STATE, ITINERARY_DAYS } from './data/tripData';
@@ -17,7 +16,7 @@ import type {
   DestinationId,
   TripState,
 } from './types/trip';
-import { calculateBudgetBreakdown, calculateReadiness } from './utils/budget';
+import { calculateBudgetBreakdown } from './utils/budget';
 
 const STORAGE_KEY = 'alshukl_malaysia_trip_v1';
 
@@ -78,11 +77,6 @@ export default function App() {
 
   const budget = useMemo(
     () => calculateBudgetBreakdown(tripState),
-    [tripState]
-  );
-
-  const readiness = useMemo(
-    () => calculateReadiness(tripState),
     [tripState]
   );
 
@@ -270,23 +264,18 @@ export default function App() {
           <>
             <HeroSection
               budget={budget}
-              readiness={readiness}
               onExploreItinerary={handleExploreItinerary}
               onNavigateTab={handleSelectTab}
-            />
-            <RouteChapterBar
-              activeDestinationFilter={destinationFilter}
-              onFilterChange={handleDestinationFilter}
             />
             <WeatherPackingSummary
               weather={malaysiaWeather}
               checklist={tripState.checklist}
               onAddChecklistItem={handleAddChecklistItem}
-              compact
             />
             <ItineraryView
               state={tripState}
               destinationFilter={destinationFilter}
+              onFilterChange={handleDestinationFilter}
               onSelectDay={handleSelectDay}
               onToggleSlotComplete={handleToggleSlotComplete}
               onSelectDecision={handleSelectDecision}
@@ -327,7 +316,6 @@ export default function App() {
         {activeTab === 'notes' && (
           <NotesChecklistView
             state={tripState}
-            weather={malaysiaWeather}
             onToggleChecklistItem={handleToggleChecklistItem}
             onAddChecklistItem={handleAddChecklistItem}
             onRemoveChecklistItem={handleRemoveChecklistItem}
@@ -336,19 +324,10 @@ export default function App() {
         )}
       </main>
 
-      <footer className="border-t border-[#EBEBEB] bg-[#F7F7F7] mt-10 sm:mt-12 pb-16 md:pb-0">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#717171] text-center sm:text-left">
-          <p>
-            <span className="font-sans font-bold text-[#222222]">
-              AlshuKL
-            </span>{' '}
-            <span aria-hidden="true">·</span> Malaysia Couple’s Itinerary · Dec
-            12–20, 2026
-          </p>
-          <p>
-            Kuala Lumpur (3N) · Genting Highlands (2N) · Langkawi (3N) · Prices
-            indicative and subject to change
-          </p>
+      <footer className="border-t border-[#EBEBEB] bg-[#F7F7F7] mt-10 pb-16 md:pb-0">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#717171]">
+          <p className="font-semibold text-[#222222]">AlshuKL · Dec 12–20, 2026</p>
+          <p>Prices indicative and subject to change</p>
         </div>
       </footer>
 

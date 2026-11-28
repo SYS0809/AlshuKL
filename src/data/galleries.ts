@@ -2,7 +2,6 @@ import type {
   DestinationId,
   ExperienceOption,
   GalleryImage,
-  ItineraryDay,
   ScheduleSlot,
   StayOption,
   TransitItem,
@@ -391,8 +390,8 @@ const SLOT_GALLERIES: Record<string, GalleryImage[]> = {
   'd2-morning': PETRONAS_GALLERY,
   'd2-afternoon': KL_HERITAGE_GALLERY,
   'd2-evening': [
-    KL_HERITAGE_GALLERY[0],
     KL_HERITAGE_GALLERY[1],
+    KL_HERITAGE_GALLERY[0],
     PETRONAS_GALLERY[0],
     KL_HERITAGE_GALLERY[3],
     KL_HERITAGE_GALLERY[4],
@@ -517,41 +516,6 @@ const DESTINATION_FALLBACK: Record<DestinationId, GalleryImage[]> = {
   genting: GENTING_HIGHLAND_GALLERY,
   langkawi: LANGKAWI_BEACH_GALLERY,
 };
-
-export function getDayGallery(day: ItineraryDay): GalleryImage[] {
-  const dayHero: GalleryImage = {
-    src: day.heroImage,
-    alt: day.heroAlt,
-    caption: `Day ${day.dayNumber} · ${day.title}`,
-  };
-  const base = DESTINATION_FALLBACK[day.destination];
-  const merged = [dayHero];
-  const seen = new Set<string>([dayHero.src]);
-
-  // Pull one highlight image from each slot on the day first for authentic variety
-  for (const slot of day.slots) {
-    const slotGallery = SLOT_GALLERIES[slot.id] ?? base;
-    for (const candidate of slotGallery) {
-      if (!seen.has(candidate.src) && merged.length < 5) {
-        seen.add(candidate.src);
-        merged.push({
-          ...candidate,
-          caption: `${slot.timeOfDay}: ${slot.placeName ?? slot.title}`,
-        });
-        break;
-      }
-    }
-  }
-
-  for (const candidate of base) {
-    if (!seen.has(candidate.src) && merged.length < 5) {
-      seen.add(candidate.src);
-      merged.push(candidate);
-    }
-  }
-
-  return merged;
-}
 
 export function getSlotGallery(
   slot: ScheduleSlot,

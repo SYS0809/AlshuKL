@@ -43,7 +43,7 @@ export function ExportDossierModal({
     <div
       role="dialog"
       aria-modal="true"
-      aria-labelledby="export-dossier-title"
+      aria-labelledby="export-summary-title"
       className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/50 backdrop-blur-[2px]"
       onClick={onClose}
     >
@@ -59,19 +59,19 @@ export function ExportDossierModal({
         <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-[#EBEBEB] flex items-center justify-between gap-4">
           <div>
             <h2
-              id="export-dossier-title"
+              id="export-summary-title"
               className="font-display text-lg sm:text-xl font-semibold text-[#222222]"
             >
-              AlshuKL Trip Dossier
+              Trip Summary
             </h2>
             <p className="text-xs text-[#717171] mt-0.5">
-              Ready to paste into WhatsApp, email, or print for your Dec 12–20 trip.
+              Copy for WhatsApp or email, or print for travel.
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close export dossier dialog"
+            aria-label="Close export dialog"
             className="p-2 text-[#717171] hover:text-[#222222] rounded-full hover:bg-[#F7F7F7] min-h-[44px] min-w-[44px] flex items-center justify-center cursor-pointer"
           >
             <X className="w-5 h-5" aria-hidden="true" />
@@ -91,10 +91,10 @@ export function ExportDossierModal({
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold text-[#222222] hover:bg-[#F7F7F7] border border-[#222222] rounded-lg transition-colors min-h-[44px] cursor-pointer"
+            className="inline-flex items-center justify-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold text-[#222222] hover:bg-[#F7F7F7] border border-[#DDDDDD] hover:border-[#222222] rounded-lg transition-colors min-h-[44px] cursor-pointer"
           >
             <Printer className="w-4 h-4" aria-hidden="true" />
-            <span>Print View</span>
+            <span>Print</span>
           </button>
 
           <button
@@ -105,12 +105,12 @@ export function ExportDossierModal({
             {copied ? (
               <>
                 <Check className="w-4 h-4" aria-hidden="true" />
-                <span>Copied Dossier</span>
+                <span>Copied</span>
               </>
             ) : (
               <>
                 <Copy className="w-4 h-4" aria-hidden="true" />
-                <span>Copy Summary</span>
+                <span>Copy</span>
               </>
             )}
           </button>

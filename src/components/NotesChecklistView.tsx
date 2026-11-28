@@ -1,13 +1,10 @@
 import { useState, type FormEvent } from 'react';
 import { Check, Plus, Trash2 } from 'lucide-react';
 import { TRAVEL_TIPS } from '../data/tripData';
-import type { MalaysiaWeatherState } from '../hooks/useMalaysiaWeather';
 import type { ChecklistItem, TripState } from '../types/trip';
-import { WeatherPackingSummary } from './WeatherPackingSummary';
 
 interface NotesChecklistViewProps {
   state: TripState;
-  weather: MalaysiaWeatherState;
   onToggleChecklistItem: (id: string) => void;
   onAddChecklistItem: (
     category: ChecklistItem['category'],
@@ -26,7 +23,6 @@ const CATEGORIES: ChecklistItem['category'][] = [
 
 export function NotesChecklistView({
   state,
-  weather,
   onToggleChecklistItem,
   onAddChecklistItem,
   onRemoveChecklistItem,
@@ -57,67 +53,19 @@ export function NotesChecklistView({
 
   return (
     <section
-      aria-label="Travel tips, packing checklist, and couple notes"
-      className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-10 sm:space-y-12"
+      aria-label="Checklist, notes, and travel tips"
+      className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-10"
     >
-      {/* Curated Travel Tips Grid */}
-      <div>
-        <div className="pb-5 border-b border-[#EBEBEB]">
-          <p className="text-xs font-semibold text-[#FF385C]">
-            Malaysia Field Guidance
-          </p>
-          <h2 className="mt-1 font-display text-2xl sm:text-3xl font-semibold text-[#222222] tracking-tight">
-            Essential Travel Tips &amp; Pacing Notes
-          </h2>
-          <p className="mt-1.5 text-sm text-[#717171] max-w-2xl">
-            Key timing advice from your mapped plan alongside couple-focused improvisations
-            for smooth December travel across city, mountain, and coast.
-          </p>
-        </div>
-
-        <div className="mt-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {TRAVEL_TIPS.map((tip, index) => (
-            <div
-              key={tip.id}
-              className="bg-white border border-[#EBEBEB] rounded-2xl p-5 sm:p-6 flex flex-col justify-between hover:shadow-[0_6px_16px_rgba(0,0,0,0.06)] transition-shadow"
-            >
-              <div>
-                <div className="flex items-center justify-between gap-2 text-xs text-[#717171]">
-                  <span className="font-mono tabular-nums text-[#FF385C] font-semibold">
-                    0{index + 1}. {tip.appliesTo}
-                  </span>
-                  <span>{tip.source}</span>
-                </div>
-                <h3 className="mt-2.5 text-base font-semibold text-[#222222] leading-snug">
-                  {tip.title}
-                </h3>
-                <p className="mt-2 text-sm text-[#484848] leading-relaxed">
-                  {tip.body}
-                </p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Live Weather & December Packing Summary */}
-      <WeatherPackingSummary
-        weather={weather}
-        checklist={state.checklist}
-        onAddChecklistItem={onAddChecklistItem}
-      />
-
-      {/* Checklist + Shared Couple Notes Two-Column Split */}
+      {/* Checklist + Shared Notes Two-Column Split */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* Interactive Pre-Trip & Packing Checklist */}
         <div className="lg:col-span-7 bg-white border border-[#EBEBEB] rounded-2xl p-5 sm:p-7">
           <div className="flex flex-wrap items-baseline justify-between gap-3 pb-4 border-b border-[#EBEBEB]">
             <div>
-              <h3 className="font-display text-xl font-semibold text-[#222222]">
-                Pre-Trip &amp; Three-Climate Checklist
-              </h3>
+              <h2 className="font-display text-xl sm:text-2xl font-semibold text-[#222222] tracking-tight">
+                Packing &amp; Pre-Trip Checklist
+              </h2>
               <p className="mt-0.5 text-xs sm:text-sm text-[#717171]">
-                Track bookings, 18°C Genting layers, and beach essentials.
+                Bookings, 18°C Genting layers, and beach essentials.
               </p>
             </div>
             <span className="font-mono text-sm font-semibold text-[#FF385C] tabular-nums">
@@ -125,29 +73,27 @@ export function NotesChecklistView({
             </span>
           </div>
 
-          {/* Progress Bar */}
-          <div className="mt-4 h-2 w-full bg-[#F7F7F7] rounded-full overflow-hidden">
+          <div className="mt-4 h-1.5 w-full bg-[#F7F7F7] rounded-full overflow-hidden">
             <div
               style={{ width: `${pct}%` }}
               className="h-full bg-[#FF385C] transition-all duration-200"
             />
           </div>
 
-          {/* Categorized Checklist Items */}
           <div className="mt-6 space-y-6">
             {CATEGORIES.map((category) => {
               const items = state.checklist.filter((c) => c.category === category);
               if (items.length === 0) return null;
               return (
                 <div key={category}>
-                  <h4 className="text-xs font-semibold text-[#717171] mb-2.5">
+                  <h3 className="text-xs font-semibold text-[#717171] mb-2">
                     {category}
-                  </h4>
+                  </h3>
                   <ul className="divide-y divide-[#EBEBEB] border-t border-b border-[#EBEBEB]">
                     {items.map((item) => (
                       <li
                         key={item.id}
-                        className="py-2.5 flex items-center justify-between gap-3"
+                        className="py-2 flex items-center justify-between gap-3"
                       >
                         <button
                           type="button"
@@ -199,15 +145,14 @@ export function NotesChecklistView({
             })}
           </div>
 
-          {/* Add New Checklist Item Form */}
           <form
             onSubmit={handleAdd}
             noValidate
             className="mt-6 pt-5 border-t border-[#EBEBEB]"
           >
-            <h4 className="text-xs font-semibold text-[#222222] mb-3">
-              Add Packing or Booking Task
-            </h4>
+            <h3 className="text-xs font-semibold text-[#222222] mb-3">
+              Add Item
+            </h3>
             <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
               <div className="sm:col-span-5">
                 <label htmlFor="checklist-label" className="sr-only">
@@ -221,7 +166,7 @@ export function NotesChecklistView({
                     setNewLabel(e.target.value);
                     if (error) setError('');
                   }}
-                  placeholder="e.g. Polarized sunglasses & dry bag"
+                  placeholder="e.g. Dry bag for kayaking"
                   className="w-full px-3 py-2 text-base sm:text-sm bg-[#F7F7F7] border border-[#DDDDDD] rounded-lg text-[#222222] placeholder:text-[#717171]/70 min-h-[44px] focus-visible:outline-2 focus-visible:outline-[#FF385C]"
                 />
               </div>
@@ -262,7 +207,7 @@ export function NotesChecklistView({
                   type="text"
                   value={newDetail}
                   onChange={(e) => setNewDetail(e.target.value)}
-                  placeholder="Optional reminder note (e.g. keep in cabin luggage)"
+                  placeholder="Optional note"
                   className="w-full px-3 py-2 text-base sm:text-xs bg-[#F7F7F7] border border-[#EBEBEB] rounded-lg text-[#222222] placeholder:text-[#717171]/70 min-h-[44px] focus-visible:outline-2 focus-visible:outline-[#FF385C]"
                 />
               </div>
@@ -275,31 +220,49 @@ export function NotesChecklistView({
           </form>
         </div>
 
-        {/* Shared Couple's Trip Notes Pad */}
+        {/* Shared Trip Notes */}
         <div className="lg:col-span-5 bg-white border border-[#EBEBEB] rounded-2xl p-5 sm:p-7">
-          <h3 className="font-display text-xl font-semibold text-[#222222]">
-            Couple’s Shared Trip Notes
-          </h3>
+          <h2 className="font-display text-xl font-semibold text-[#222222]">
+            Trip Notes
+          </h2>
           <p className="mt-1 text-xs sm:text-sm text-[#717171]">
-            Jot down flight PNRs, restaurant reservations, or must-buy duty-free chocolates.
-            Saved automatically on this device.
+            Flight PNRs, restaurant bookings, or shopping reminders. Saved automatically.
           </p>
 
           <label htmlFor="couple-notes-textarea" className="sr-only">
-            Couple shared trip notes
+            Trip notes
           </label>
           <textarea
             id="couple-notes-textarea"
             rows={10}
             value={state.coupleNotes}
             onChange={(e) => onUpdateNotes(e.target.value)}
-            placeholder="Write flight references, café wishlist, or special couple dinner notes..."
+            placeholder="Flight references, dining reservations, or reminders..."
             className="mt-4 w-full p-4 text-base sm:text-sm leading-relaxed bg-[#F7F7F7] border border-[#DDDDDD] rounded-xl text-[#222222] placeholder:text-[#717171]/70 focus-visible:outline-2 focus-visible:outline-[#FF385C] resize-y"
           />
+        </div>
+      </div>
 
-          <p className="mt-2 text-xs text-[#717171]">
-            Stored locally in your browser so your edits stay intact between visits.
-          </p>
+      {/* Hairline Editorial Travel Tips (Flat, No Heavy Card Grid) */}
+      <div className="pt-8 border-t border-[#EBEBEB]">
+        <h2 className="font-display text-xl sm:text-2xl font-semibold text-[#222222] tracking-tight">
+          Travel Tips
+        </h2>
+
+        <div className="mt-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-6">
+          {TRAVEL_TIPS.map((tip) => (
+            <div key={tip.id} className="pt-4 border-t border-[#EBEBEB]">
+              <p className="text-xs font-mono text-[#717171]">
+                {tip.appliesTo}
+              </p>
+              <h3 className="mt-1.5 text-sm sm:text-base font-semibold text-[#222222] leading-snug">
+                {tip.title}
+              </h3>
+              <p className="mt-1.5 text-sm text-[#484848] leading-relaxed">
+                {tip.body}
+              </p>
+            </div>
+          ))}
         </div>
       </div>
     </section>

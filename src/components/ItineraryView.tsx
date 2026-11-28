@@ -15,7 +15,13 @@ import {
   Ticket,
   Trash2,
 } from 'lucide-react';
-import { EXPERIENCES, ITINERARY_DAYS, STAYS } from '../data/tripData';
+import {
+  DESTINATION_CHAPTERS,
+  EXPERIENCES,
+  ITINERARY_DAYS,
+  STAYS,
+} from '../data/tripData';
+import { getExperienceGallery, getSlotGallery } from '../data/galleries';
 import type {
   CustomActivity,
   DestinationId,
@@ -34,11 +40,6 @@ import {
   isFlightSlot,
   isStayCheckInSlot,
 } from '../utils/bookingLinks';
-import {
-  getDayGallery,
-  getExperienceGallery,
-  getSlotGallery,
-} from '../data/galleries';
 import { formatINR, getExperienceCoupleCost } from '../utils/budget';
 import { PhotoCarousel } from './PhotoCarousel';
 import { WanderlogRouteMap } from './WanderlogRouteMap';
@@ -46,6 +47,7 @@ import { WanderlogRouteMap } from './WanderlogRouteMap';
 interface ItineraryViewProps {
   state: TripState;
   destinationFilter: DestinationId | 'all';
+  onFilterChange: (dest: DestinationId | 'all') => void;
   onSelectDay: (dayNumber: number) => void;
   onToggleSlotComplete: (slotId: string) => void;
   onSelectDecision: (
@@ -63,6 +65,7 @@ const TIME_OPTIONS: TimeOfDay[] = ['Morning', 'Afternoon', 'Evening'];
 export function ItineraryView({
   state,
   destinationFilter,
+  onFilterChange,
   onSelectDay,
   onToggleSlotComplete,
   onSelectDecision,
@@ -146,12 +149,12 @@ export function ItineraryView({
     e.preventDefault();
     const trimmed = customTitle.trim();
     if (!trimmed) {
-      setFormError('Please enter a place or activity name.');
+      setFormError('Enter a place or activity name.');
       return;
     }
     const parsedCost = customCost.trim() === '' ? 0 : Number(customCost);
     if (Number.isNaN(parsedCost) || parsedCost < 0) {
-      setFormError('Estimated couple cost must be 0 or a positive number in Rs.');
+      setFormError('Cost must be 0 or a positive number.');
       return;
     }
 
@@ -186,22 +189,61 @@ export function ItineraryView({
     <section
       ref={workspaceRef}
       id="itinerary-workspace"
-      aria-label="Wanderlog-style itinerary planner and Google route map"
-      className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-8 scroll-mt-16"
+      aria-label="Itinerary planner and route map"
+      className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 scroll-mt-16"
     >
-      {/* Wanderlog Outline Jump Strip + Mobile List/Map Toggle */}
-      <div className="mb-5 sm:mb-6 flex flex-col gap-3">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+      {/* Unified Itinerary Header, Chapter Filter & Mobile List/Map Switch */}
+      <div className="mb-6 space-y-4">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
           <div>
-            <h2 className="text-xl sm:text-2xl font-semibold text-[#222222] tracking-[-0.02em]">
+            <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#222222] tracking-tight">
               Itinerary
             </h2>
-            <p className="text-xs sm:text-sm text-[#717171]">
-              {filteredDays.length} {filteredDays.length === 1 ? 'day' : 'days'} mapped · Tap any pin, hotel, flight, or activity link
-            </p>
           </div>
 
-          <div className="flex items-center gap-2.5 w-full sm:w-auto justify-between sm:justify-end">
+          <div className="flex flex-wrap items-center gap-2.5">
+            {/* Single Unified Destination Filter */}
+            <div
+              role="group"
+              aria-label="Filter itinerary by destination"
+              className="grid grid-cols-4 sm:flex items-center gap-0.5 p-1 bg-[#F7F7F7] border border-[#EBEBEB] rounded-xl w-full sm:w-auto"
+            >
+              <button
+                type="button"
+                onClick={() => onFilterChange('all')}
+                className={`px-2.5 sm:px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 min-h-[40px] cursor-pointer ${
+                  destinationFilter === 'all'
+                    ? 'bg-white text-[#222222] shadow-xs'
+                    : 'text-[#717171] hover:text-[#222222]'
+                }`}
+              >
+                All (9D)
+              </button>
+              {DESTINATION_CHAPTERS.map((chapter) => {
+                const isSelected = destinationFilter === chapter.id;
+                const shortName =
+                  chapter.id === 'kl'
+                    ? 'KL'
+                    : chapter.id === 'genting'
+                    ? 'Genting'
+                    : 'Langkawi';
+                return (
+                  <button
+                    key={chapter.id}
+                    type="button"
+                    onClick={() => onFilterChange(chapter.id)}
+                    className={`px-2.5 sm:px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 min-h-[40px] cursor-pointer ${
+                      isSelected
+                        ? 'bg-white text-[#222222] shadow-xs'
+                        : 'text-[#717171] hover:text-[#222222]'
+                    }`}
+                  >
+                    {shortName}
+                  </button>
+                );
+              })}
+            </div>
+
             {/* Mobile List vs Map Switch */}
             <div
               role="group"
@@ -211,26 +253,26 @@ export function ItineraryView({
               <button
                 type="button"
                 onClick={() => handleToggleMobilePane('list')}
-                className={`inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg min-h-[44px] cursor-pointer ${
+                className={`inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg min-h-[42px] cursor-pointer ${
                   mobilePane === 'list'
                     ? 'bg-[#222222] text-white'
                     : 'text-[#717171]'
                 }`}
               >
                 <List className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Itinerary</span>
+                <span>List</span>
               </button>
               <button
                 type="button"
                 onClick={() => handleToggleMobilePane('map')}
-                className={`inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg min-h-[44px] cursor-pointer ${
+                className={`inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg min-h-[42px] cursor-pointer ${
                   mobilePane === 'map'
                     ? 'bg-[#222222] text-white'
                     : 'text-[#717171]'
                 }`}
               >
                 <MapIcon className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Google Map</span>
+                <span>Map</span>
               </button>
             </div>
 
@@ -241,8 +283,8 @@ export function ItineraryView({
                   allExpanded ? filteredDays.map((d) => d.dayNumber) : []
                 )
               }
-              className={`px-3 py-2 text-xs font-semibold text-[#222222] bg-white hover:bg-[#F7F7F7] border border-[#DDDDDD] rounded-xl sm:rounded-lg transition-colors whitespace-nowrap shrink-0 min-h-[44px] cursor-pointer ${
-                mobilePane === 'map' ? 'hidden lg:inline-flex' : 'inline-flex items-center'
+              className={`px-3.5 py-2 text-xs font-semibold text-[#222222] bg-white hover:bg-[#F7F7F7] border border-[#DDDDDD] rounded-lg transition-colors whitespace-nowrap shrink-0 min-h-[42px] cursor-pointer ${
+                mobilePane === 'map' ? 'hidden lg:inline-flex items-center' : 'inline-flex items-center'
               }`}
             >
               {allExpanded ? 'Collapse All' : 'Expand All'}
@@ -250,10 +292,10 @@ export function ItineraryView({
           </div>
         </div>
 
-        {/* Horizontal Day Jump Pills (Wanderlog Outline Bar) */}
+        {/* Clean Day Jump Tabs (Hairline Bordered Tabs, Zero Pill Clutter) */}
         <div
           aria-label="Jump to itinerary day"
-          className="flex items-center gap-2 overflow-x-auto pb-1.5 no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0"
+          className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 border-b border-[#EBEBEB]"
         >
           {filteredDays.map((day) => {
             const isSelected = day.dayNumber === activeDay.dayNumber;
@@ -272,26 +314,21 @@ export function ItineraryView({
                   }
                 }}
                 aria-current={isSelected ? 'true' : undefined}
-                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold border transition-colors whitespace-nowrap shrink-0 min-h-[44px] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF385C] ${
+                className={`relative inline-flex items-center gap-1.5 px-3 py-2.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 min-h-[44px] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#FF385C] ${
                   isSelected
-                    ? 'bg-[#222222] text-white border-[#222222]'
-                    : 'bg-white text-[#222222] border-[#DDDDDD] hover:border-[#222222]'
+                    ? 'text-[#222222]'
+                    : 'text-[#717171] hover:text-[#222222]'
                 }`}
               >
-                <span className="font-mono tabular-nums">
-                  Day {day.dayNumber}
-                </span>
-                <span
-                  className={isSelected ? 'text-white/80' : 'text-[#717171]'}
-                >
-                  {day.dateLabel}
-                </span>
+                <span className="font-mono tabular-nums">Day {day.dayNumber}</span>
+                <span className="font-normal text-[#717171]">{day.dateLabel}</span>
                 {completedCount === day.slots.length && (
-                  <Check
-                    className={`w-3.5 h-3.5 ${
-                      isSelected ? 'text-[#4ADE80]' : 'text-[#008A05]'
-                    }`}
+                  <Check className="w-3.5 h-3.5 text-[#008A05]" aria-hidden="true" />
+                )}
+                {isSelected && (
+                  <span
                     aria-hidden="true"
+                    className="absolute inset-x-2 bottom-0 h-[2px] bg-[#222222]"
                   />
                 )}
               </button>
@@ -300,11 +337,11 @@ export function ItineraryView({
         </div>
       </div>
 
-      {/* Wanderlog + Airbnb Split-Screen Grid */}
+      {/* Wanderlog Split-Screen Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
-        {/* Left Scrollable Chronological Itinerary Column */}
+        {/* Left Chronological Itinerary Column */}
         <div
-          className={`lg:col-span-7 space-y-5 sm:space-y-6 ${
+          className={`lg:col-span-7 space-y-6 ${
             mobilePane === 'map' ? 'hidden lg:block' : 'block'
           }`}
         >
@@ -317,9 +354,16 @@ export function ItineraryView({
             const dayCustomActivities = state.customActivities.filter(
               (a) => a.dayNumber === day.dayNumber
             );
-            const dayExperiences = day.experienceIds
+            // Keep ONLY actionable ticket/choice cards (eliminates free duplicate cards already listed as stops above)
+            const actionableExperiences = day.experienceIds
               .map((id) => EXPERIENCES[id])
-              .filter(Boolean);
+              .filter(
+                (exp): exp is NonNullable<typeof exp> =>
+                  Boolean(exp) &&
+                  (exp.id === 'petronas' ||
+                    Boolean(day.decisionGroup && exp.decisionGroup === day.decisionGroup))
+              );
+
             const chapterStay = STAYS.find(
               (s) => s.id === state.selectedStays[day.destination]
             );
@@ -333,14 +377,12 @@ export function ItineraryView({
                 onClick={() => {
                   if (!isActiveDay) onSelectDay(day.dayNumber);
                 }}
-                className={`scroll-mt-20 bg-white rounded-2xl border transition-shadow duration-200 overflow-hidden ${
-                  isActiveDay
-                    ? 'border-[#222222]/30 shadow-[0_6px_18px_rgba(0,0,0,0.06)]'
-                    : 'border-[#EBEBEB] hover:shadow-[0_4px_14px_rgba(0,0,0,0.05)]'
+                className={`scroll-mt-20 bg-white rounded-2xl border overflow-hidden transition-colors ${
+                  isActiveDay ? 'border-[#222222]/30' : 'border-[#EBEBEB]'
                 }`}
               >
-                {/* Wanderlog Day Accordion Header */}
-                <div className="px-4 sm:px-6 py-3.5 sm:py-4 flex items-start justify-between gap-3 border-b border-[#EBEBEB] bg-white">
+                {/* Day Header */}
+                <div className="px-4 sm:px-6 py-4 flex items-start justify-between gap-3 border-b border-[#EBEBEB]">
                   <button
                     type="button"
                     onClick={(e) => {
@@ -349,9 +391,9 @@ export function ItineraryView({
                       toggleDayCollapse(day.dayNumber);
                     }}
                     aria-expanded={!isCollapsed}
-                    className="flex items-start gap-2.5 sm:gap-3 text-left flex-1 min-w-0 cursor-pointer group focus-visible:outline-2 focus-visible:outline-[#FF385C] rounded-md min-h-[44px]"
+                    className="flex items-start gap-3 text-left flex-1 min-w-0 cursor-pointer group focus-visible:outline-2 focus-visible:outline-[#FF385C] rounded-md min-h-[44px]"
                   >
-                    <span className="mt-0.5 w-8 h-8 rounded-full bg-[#F7F7F7] border border-[#EBEBEB] flex items-center justify-center shrink-0 text-[#222222] group-hover:border-[#222222] transition-colors">
+                    <span className="mt-0.5 w-7 h-7 rounded-full bg-[#F7F7F7] flex items-center justify-center shrink-0 text-[#222222] group-hover:bg-[#EBEBEB] transition-colors">
                       {isCollapsed ? (
                         <ChevronRight className="w-4 h-4" aria-hidden="true" />
                       ) : (
@@ -377,14 +419,14 @@ export function ItineraryView({
                       </h3>
 
                       {day.routeBadge && (
-                        <p className="mt-1 text-xs font-mono text-[#FF385C] font-medium">
+                        <p className="mt-0.5 text-xs font-mono text-[#717171]">
                           {day.routeBadge}
                         </p>
                       )}
                     </div>
                   </button>
 
-                  <div className="flex flex-col items-end gap-1.5 shrink-0 pt-0.5">
+                  <div className="flex flex-col items-end gap-1 shrink-0 pt-0.5">
                     <span className="font-mono text-xs text-[#717171] tabular-nums whitespace-nowrap">
                       {completedCount}/{day.slots.length} done
                     </span>
@@ -393,9 +435,9 @@ export function ItineraryView({
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={(e) => e.stopPropagation()}
-                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#FF385C] hover:text-[#E31C5F] underline underline-offset-2 whitespace-nowrap py-1"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#FF385C] hover:text-[#E31C5F] underline underline-offset-2 whitespace-nowrap py-1"
                     >
-                      <span>Route Map</span>
+                      <span>Route</span>
                       <ExternalLink className="w-3 h-3" aria-hidden="true" />
                     </a>
                   </div>
@@ -403,39 +445,26 @@ export function ItineraryView({
 
                 {/* Expanded Day Body */}
                 {!isCollapsed && (
-                  <div className="p-3.5 sm:p-6 space-y-5 sm:space-y-6">
-                    {/* 5-Photo Day Highlights Carousel & Overview */}
-                    <div className="space-y-3.5">
-                      <PhotoCarousel
-                        images={getDayGallery(day)}
-                        title={`Day ${day.dayNumber}: ${day.title}`}
-                        heightClass="h-48 sm:h-56"
-                        roundedClass="rounded-xl"
-                      />
-                      <div className="flex flex-col justify-between">
-                        <p className="text-sm text-[#484848] leading-relaxed">
-                          {day.summary}
-                        </p>
-                        <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-[#717171]">
-                          <span>{day.climateNote}</span>
-                          {chapterStay && day.dayNumber < 9 && (
-                            <a
-                              href={buildAgodaStayUrl(chapterStay)}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              onClick={(e) => e.stopPropagation()}
-                              className="inline-flex items-center gap-1 font-semibold text-[#222222] hover:text-[#FF385C] underline underline-offset-2"
-                            >
-                              <BedDouble className="w-3.5 h-3.5 text-[#FF385C]" aria-hidden="true" />
-                              <span>{chapterStay.name} · Agoda</span>
-                              <ExternalLink className="w-3 h-3" aria-hidden="true" />
-                            </a>
-                          )}
-                        </div>
-                      </div>
+                  <div className="p-4 sm:p-6 space-y-6">
+                    {/* Concise Day Meta & Stay Link (No Duplicate Day Carousel) */}
+                    <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[#EBEBEB] text-xs text-[#717171]">
+                      <span>{day.climateNote}</span>
+                      {chapterStay && day.dayNumber < 9 && (
+                        <a
+                          href={buildAgodaStayUrl(chapterStay)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={(e) => e.stopPropagation()}
+                          className="inline-flex items-center gap-1.5 font-semibold text-[#222222] hover:text-[#FF385C] underline underline-offset-2"
+                        >
+                          <BedDouble className="w-3.5 h-3.5 text-[#FF385C]" aria-hidden="true" />
+                          <span>{chapterStay.name} · Agoda</span>
+                          <ExternalLink className="w-3 h-3" aria-hidden="true" />
+                        </a>
+                      )}
                     </div>
 
-                    {/* Numbered Wanderlog Stop Cards */}
+                    {/* Chronological Stops (Flat, Whitespace-Separated — Zero Card-in-Card Nesting) */}
                     <div className="space-y-0">
                       {day.slots.map((slot, slotIdx) => {
                         const isDone = state.completedSlotIds.includes(slot.id);
@@ -469,10 +498,10 @@ export function ItineraryView({
                               if (!isActiveDay) onSelectDay(day.dayNumber);
                             }}
                             onMouseLeave={() => setHoveredSlotId(null)}
-                            className="relative flex gap-2.5 sm:gap-4"
+                            className="relative flex gap-3 sm:gap-4"
                           >
-                            {/* Left Numbered Pin Column + Dotted Connector */}
-                            <div className="flex flex-col items-center shrink-0">
+                            {/* Left Numbered Pin + Dotted Connector */}
+                            <div className="flex flex-col items-center shrink-0 pt-0.5">
                               <span
                                 className={`w-7 h-7 rounded-full text-xs font-mono font-bold flex items-center justify-center transition-colors ${
                                   isDone
@@ -491,171 +520,140 @@ export function ItineraryView({
                               {hasNext && (
                                 <span
                                   aria-hidden="true"
-                                  className="w-px flex-1 border-l border-dashed border-[#DDDDDD] my-1.5"
+                                  className="w-px flex-1 border-l border-dashed border-[#DDDDDD] my-2"
                                 />
                               )}
                             </div>
 
-                            {/* Stop Card Content */}
-                            <div className="flex-1 min-w-0 pb-4 sm:pb-5">
-                              <div
-                                className={`rounded-xl p-3 sm:p-4 border transition-colors ${
-                                  isHovered
-                                    ? 'bg-[#FFF8F9]/60 border-[#FF385C]/40'
-                                    : 'bg-[#F7F7F7]/65 border-[#EBEBEB] hover:bg-white hover:border-[#DDDDDD]'
-                                }`}
-                              >
-                                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2.5 sm:gap-3">
-                                  <div className="min-w-0">
-                                    <p className="text-xs text-[#717171] font-mono tabular-nums">
-                                      {slot.timeOfDay} · {slot.suggestedTime}
-                                      {slot.placeCategory
-                                        ? ` · ${slot.placeCategory}`
-                                        : ''}
-                                    </p>
-                                    <h4
-                                      className={`mt-1 text-sm sm:text-base font-semibold leading-snug ${
-                                        isDone
-                                          ? 'line-through text-[#717171]'
-                                          : 'text-[#222222]'
-                                      }`}
-                                    >
-                                      {slot.title}
-                                    </h4>
-                                    {slot.placeName && (
-                                      <a
-                                        href={mapsUrl}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        onClick={(e) => e.stopPropagation()}
-                                        aria-label={`Open ${slot.placeName} in Google Maps`}
-                                        className="mt-1.5 inline-flex items-center gap-1.5 text-xs font-semibold text-[#005B4F] hover:text-[#FF385C] underline underline-offset-2 decoration-[#005B4F]/40 hover:decoration-[#FF385C] py-1 min-h-[32px]"
-                                      >
-                                        <MapPin
-                                          className="w-3.5 h-3.5 text-[#FF385C] shrink-0"
-                                          aria-hidden="true"
-                                        />
-                                        <span>{slot.placeName}</span>
-                                        <ExternalLink
-                                          className="w-3 h-3 shrink-0 opacity-75"
-                                          aria-hidden="true"
-                                        />
-                                      </a>
-                                    )}
-                                  </div>
-
-                                  <button
-                                    type="button"
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      onToggleSlotComplete(slot.id);
-                                    }}
-                                    aria-pressed={isDone}
-                                    aria-label={`Mark "${slot.title}" as ${
-                                      isDone ? 'planned' : 'done'
-                                    }`}
-                                    className={`inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg border transition-colors whitespace-nowrap shrink-0 min-h-[44px] sm:min-h-[36px] self-start cursor-pointer focus-visible:outline-2 focus-visible:outline-[#FF385C] ${
+                            {/* Flat Stop Content */}
+                            <div className={`flex-1 min-w-0 ${hasNext ? 'pb-6' : 'pb-1'}`}>
+                              <div className="flex items-start justify-between gap-3">
+                                <div className="min-w-0">
+                                  <p className="text-xs text-[#717171] font-mono tabular-nums">
+                                    {slot.timeOfDay} · {slot.suggestedTime}
+                                    {slot.placeCategory
+                                      ? ` · ${slot.placeCategory}`
+                                      : ''}
+                                  </p>
+                                  <h4
+                                    className={`mt-1 text-sm sm:text-base font-semibold leading-snug ${
                                       isDone
-                                        ? 'bg-[#EBF7EE] border-[#008A05]/30 text-[#008A05]'
-                                        : 'bg-white border-[#DDDDDD] text-[#222222] hover:border-[#222222]'
+                                        ? 'line-through text-[#717171]'
+                                        : 'text-[#222222]'
                                     }`}
                                   >
-                                    <Check className="w-3.5 h-3.5" aria-hidden="true" />
-                                    <span>{isDone ? 'Done' : 'Mark Done'}</span>
-                                  </button>
+                                    {slot.title}
+                                  </h4>
                                 </div>
 
-                                <div className="mt-3">
-                                  <PhotoCarousel
-                                    images={getSlotGallery(slot, day.destination)}
-                                    title={slot.placeName ?? slot.title}
-                                    heightClass="h-44 sm:h-48"
-                                    roundedClass="rounded-lg"
-                                    compact
-                                  />
-                                </div>
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    onToggleSlotComplete(slot.id);
+                                  }}
+                                  aria-pressed={isDone}
+                                  aria-label={`Mark "${slot.title}" as ${
+                                    isDone ? 'planned' : 'done'
+                                  }`}
+                                  className={`inline-flex items-center justify-center gap-1 px-2.5 py-1.5 text-xs font-semibold rounded-lg border transition-colors whitespace-nowrap shrink-0 min-h-[36px] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#FF385C] ${
+                                    isDone
+                                      ? 'bg-[#EBF7EE] border-[#008A05]/30 text-[#008A05]'
+                                      : 'bg-white border-[#DDDDDD] text-[#222222] hover:border-[#222222]'
+                                  }`}
+                                >
+                                  <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                                  <span>{isDone ? 'Done' : 'Done?'}</span>
+                                </button>
+                              </div>
 
-                                <p className="mt-3 text-xs sm:text-sm text-[#484848] leading-relaxed">
-                                  {slot.description}
+                              {/* 5-Photo Activity Carousel */}
+                              <div className="mt-3">
+                                <PhotoCarousel
+                                  images={getSlotGallery(slot, day.destination)}
+                                  title={slot.placeName ?? slot.title}
+                                  heightClass="h-44 sm:h-52"
+                                  roundedClass="rounded-xl"
+                                  compact
+                                />
+                              </div>
+
+                              <p className="mt-3 text-sm text-[#484848] leading-relaxed">
+                                {slot.description}
+                              </p>
+
+                              {slot.coupleTip && (
+                                <p className="mt-2 text-xs text-[#717171] leading-relaxed">
+                                  <span className="font-semibold text-[#222222]">Tip: </span>
+                                  {slot.coupleTip}
                                 </p>
+                              )}
 
-                                {/* Contextual Direct Action Links: Google Maps + Agoda / MakeMyTrip / Klook */}
-                                <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                              {/* Single Deduplicated Action Link Row */}
+                              <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
+                                <a
+                                  href={mapsUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  onClick={(e) => e.stopPropagation()}
+                                  className="inline-flex items-center gap-1 font-semibold text-[#222222] hover:text-[#FF385C] underline underline-offset-2 py-1"
+                                >
+                                  <MapPin className="w-3.5 h-3.5 text-[#FF385C] shrink-0" aria-hidden="true" />
+                                  <span>{slot.placeName ?? 'Google Maps'}</span>
+                                  <ExternalLink className="w-3 h-3 text-[#717171] shrink-0" aria-hidden="true" />
+                                </a>
+
+                                {showFlightLink && (
                                   <a
-                                    href={mapsUrl}
+                                    href={buildMakeMyTripFlightUrl(
+                                      day.dayNumber === 6 ? 'domestic' : 'intl'
+                                    )}
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     onClick={(e) => e.stopPropagation()}
-                                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white border border-[#DDDDDD] hover:border-[#222222] text-xs font-semibold text-[#222222] min-h-[36px]"
+                                    className="inline-flex items-center gap-1 font-semibold text-[#FF385C] hover:text-[#E31C5F] underline underline-offset-2 py-1"
                                   >
-                                    <MapPin className="w-3.5 h-3.5 text-[#FF385C]" aria-hidden="true" />
-                                    <span>Google Maps</span>
-                                    <ExternalLink className="w-3 h-3 text-[#717171]" aria-hidden="true" />
+                                    <Plane className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                                    <span>MakeMyTrip</span>
+                                    <ExternalLink className="w-3 h-3 shrink-0" aria-hidden="true" />
                                   </a>
+                                )}
 
-                                  {showFlightLink && (
-                                    <a
-                                      href={buildMakeMyTripFlightUrl(
-                                        day.dayNumber === 6 ? 'domestic' : 'intl'
-                                      )}
-                                      target="_blank"
-                                      rel="noopener noreferrer"
-                                      onClick={(e) => e.stopPropagation()}
-                                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white border border-[#DDDDDD] hover:border-[#FF385C] text-xs font-semibold text-[#FF385C] min-h-[36px]"
-                                    >
-                                      <Plane className="w-3.5 h-3.5" aria-hidden="true" />
-                                      <span>Book Flights · MakeMyTrip</span>
-                                      <ExternalLink className="w-3 h-3" aria-hidden="true" />
-                                    </a>
-                                  )}
+                                {showStayLink && chapterStay && (
+                                  <a
+                                    href={buildAgodaStayUrl(chapterStay)}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    onClick={(e) => e.stopPropagation()}
+                                    className="inline-flex items-center gap-1 font-semibold text-[#FF385C] hover:text-[#E31C5F] underline underline-offset-2 py-1"
+                                  >
+                                    <BedDouble className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                                    <span>Agoda</span>
+                                    <ExternalLink className="w-3 h-3 shrink-0" aria-hidden="true" />
+                                  </a>
+                                )}
 
-                                  {showStayLink && chapterStay && (
-                                    <a
-                                      href={buildAgodaStayUrl(chapterStay)}
-                                      target="_blank"
-                                      rel="noopener noreferrer"
-                                      onClick={(e) => e.stopPropagation()}
-                                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white border border-[#DDDDDD] hover:border-[#FF385C] text-xs font-semibold text-[#FF385C] min-h-[36px]"
-                                    >
-                                      <BedDouble className="w-3.5 h-3.5" aria-hidden="true" />
-                                      <span>Book Stay · Agoda</span>
-                                      <ExternalLink className="w-3 h-3" aria-hidden="true" />
-                                    </a>
-                                  )}
-
-                                  {showKlookActivityLink && (
-                                    <a
-                                      href={buildKlookActivityUrl(
-                                        slot.placeName ?? slot.title,
-                                        day.destinationLabel
-                                      )}
-                                      target="_blank"
-                                      rel="noopener noreferrer"
-                                      onClick={(e) => e.stopPropagation()}
-                                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white border border-[#DDDDDD] hover:border-[#FF385C] text-xs font-semibold text-[#FF385C] min-h-[36px]"
-                                    >
-                                      <Ticket className="w-3.5 h-3.5" aria-hidden="true" />
-                                      <span>Activities · Klook</span>
-                                      <ExternalLink className="w-3 h-3" aria-hidden="true" />
-                                    </a>
-                                  )}
-                                </div>
-
-                                {slot.coupleTip && (
-                                  <p className="mt-2.5 text-xs text-[#484848] bg-white px-3 py-2 rounded-lg border border-[#EBEBEB]">
-                                    <span className="font-semibold text-[#FF385C]">
-                                      {slot.isImprovised
-                                        ? 'AlshuKL Tip: '
-                                        : 'Pacing Tip: '}
-                                    </span>
-                                    {slot.coupleTip}
-                                  </p>
+                                {showKlookActivityLink && (
+                                  <a
+                                    href={buildKlookActivityUrl(
+                                      slot.placeName ?? slot.title,
+                                      day.destinationLabel
+                                    )}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    onClick={(e) => e.stopPropagation()}
+                                    className="inline-flex items-center gap-1 font-semibold text-[#FF385C] hover:text-[#E31C5F] underline underline-offset-2 py-1"
+                                  >
+                                    <Ticket className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                                    <span>Klook</span>
+                                    <ExternalLink className="w-3 h-3 shrink-0" aria-hidden="true" />
+                                  </a>
                                 )}
                               </div>
 
-                              {/* Inter-stop Wanderlog Transit Time Connector */}
+                              {/* Inter-stop Transit Connector */}
                               {slot.transitToNext && (
-                                <div className="mt-2 ml-1 inline-flex items-center gap-1.5 text-[11px] font-mono text-[#717171]">
+                                <div className="mt-3 inline-flex items-center gap-1.5 text-[11px] font-mono text-[#717171]">
                                   <Car className="w-3 h-3 shrink-0" aria-hidden="true" />
                                   <span>{slot.transitToNext}</span>
                                 </div>
@@ -665,109 +663,104 @@ export function ItineraryView({
                         );
                       })}
 
-                      {/* Custom Added Couple Stops for This Day */}
+                      {/* Custom Added Stops */}
                       {dayCustomActivities.map((act, idx) => (
                         <div
                           key={act.id}
-                          className="relative flex gap-2.5 sm:gap-4"
+                          className="relative flex gap-3 sm:gap-4"
                         >
-                          <div className="flex flex-col items-center shrink-0">
+                          <div className="flex flex-col items-center shrink-0 pt-0.5">
                             <span className="w-7 h-7 rounded-full text-xs font-mono font-bold bg-[#FF385C] text-white flex items-center justify-center">
                               {day.slots.length + idx + 1}
                             </span>
                           </div>
 
-                          <div className="flex-1 min-w-0 pb-4">
-                            <div className="rounded-xl p-3 sm:p-4 bg-[#FFF8F9] border border-[#FF385C]/30 flex items-start justify-between gap-3">
-                              <div className="min-w-0">
-                                <p className="text-xs font-mono text-[#FF385C] font-semibold">
-                                  {act.timeOfDay} · Custom Couple Stop
+                          <div className="flex-1 min-w-0 pb-4 pt-3 border-t border-[#EBEBEB] flex items-start justify-between gap-3">
+                            <div className="min-w-0">
+                              <p className="text-xs font-mono text-[#FF385C] font-semibold">
+                                {act.timeOfDay} · Custom Stop
+                              </p>
+                              <h4 className="mt-0.5 text-sm sm:text-base font-semibold text-[#222222]">
+                                {act.title}
+                              </h4>
+                              {act.note && (
+                                <p className="mt-1 text-xs sm:text-sm text-[#484848]">
+                                  {act.note}
                                 </p>
-                                <h4 className="mt-0.5 text-sm sm:text-base font-semibold text-[#222222]">
-                                  {act.title}
-                                </h4>
-                                {act.note && (
-                                  <p className="mt-1 text-xs sm:text-sm text-[#484848]">
-                                    {act.note}
-                                  </p>
-                                )}
-                                <p className="mt-1 font-mono text-xs text-[#717171] tabular-nums">
-                                  {act.costCoupleInr > 0
-                                    ? `${formatINR(act.costCoupleInr)} for couple`
-                                    : 'No added ticket cost'}
-                                </p>
-                                <div className="mt-2 flex flex-wrap items-center gap-2">
-                                  <a
-                                    href={buildGoogleMapsPlaceUrl(
-                                      act.title,
-                                      day.destinationLabel
-                                    )}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    onClick={(e) => e.stopPropagation()}
-                                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-[#DDDDDD] text-xs font-semibold text-[#222222]"
-                                  >
-                                    <MapPin className="w-3 h-3 text-[#FF385C]" aria-hidden="true" />
-                                    <span>Google Maps</span>
-                                    <ExternalLink className="w-3 h-3" aria-hidden="true" />
-                                  </a>
-                                  <a
-                                    href={buildKlookActivityUrl(
-                                      act.title,
-                                      day.destinationLabel
-                                    )}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    onClick={(e) => e.stopPropagation()}
-                                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-[#DDDDDD] text-xs font-semibold text-[#FF385C]"
-                                  >
-                                    <Ticket className="w-3 h-3" aria-hidden="true" />
-                                    <span>Klook</span>
-                                    <ExternalLink className="w-3 h-3" aria-hidden="true" />
-                                  </a>
-                                </div>
+                              )}
+                              <p className="mt-1 font-mono text-xs text-[#717171] tabular-nums">
+                                {act.costCoupleInr > 0
+                                  ? `${formatINR(act.costCoupleInr)} for 2`
+                                  : 'No added cost'}
+                              </p>
+                              <div className="mt-2 flex flex-wrap items-center gap-4 text-xs">
+                                <a
+                                  href={buildGoogleMapsPlaceUrl(
+                                    act.title,
+                                    day.destinationLabel
+                                  )}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  onClick={(e) => e.stopPropagation()}
+                                  className="inline-flex items-center gap-1 font-semibold text-[#222222] hover:text-[#FF385C] underline underline-offset-2"
+                                >
+                                  <MapPin className="w-3 h-3 text-[#FF385C]" aria-hidden="true" />
+                                  <span>Google Maps</span>
+                                  <ExternalLink className="w-3 h-3" aria-hidden="true" />
+                                </a>
+                                <a
+                                  href={buildKlookActivityUrl(
+                                    act.title,
+                                    day.destinationLabel
+                                  )}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  onClick={(e) => e.stopPropagation()}
+                                  className="inline-flex items-center gap-1 font-semibold text-[#FF385C] hover:text-[#E31C5F] underline underline-offset-2"
+                                >
+                                  <Ticket className="w-3 h-3" aria-hidden="true" />
+                                  <span>Klook</span>
+                                  <ExternalLink className="w-3 h-3" aria-hidden="true" />
+                                </a>
                               </div>
-
-                              <button
-                                type="button"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  onRemoveCustomActivity(act.id);
-                                }}
-                                aria-label={`Remove custom stop "${act.title}"`}
-                                className="p-2 text-[#717171] hover:text-[#C13515] rounded-lg hover:bg-white transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center cursor-pointer"
-                              >
-                                <Trash2 className="w-4 h-4" aria-hidden="true" />
-                              </button>
                             </div>
+
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onRemoveCustomActivity(act.id);
+                              }}
+                              aria-label={`Remove "${act.title}"`}
+                              className="p-2 text-[#717171] hover:text-[#C13515] rounded-lg hover:bg-[#FFF0F3] transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center cursor-pointer"
+                            >
+                              <Trash2 className="w-4 h-4" aria-hidden="true" />
+                            </button>
                           </div>
                         </div>
                       ))}
                     </div>
 
-                    {/* Inline Wanderlog "Add a place" Control */}
-                    <div className="pt-1">
+                    {/* Inline Add Place Control */}
+                    <div className="pt-2">
                       {addingForDay === day.dayNumber ? (
                         <form
                           onSubmit={(e) => handleSubmitCustom(e, day.dayNumber)}
                           noValidate
                           onClick={(e) => e.stopPropagation()}
-                          className="p-4 bg-[#F7F7F7] border border-[#DDDDDD] rounded-xl"
+                          className="p-4 bg-[#F7F7F7] rounded-xl"
                         >
                           <h4 className="text-sm font-semibold text-[#222222]">
-                            Add a place or stop to Day {day.dayNumber}
+                            Add a stop to Day {day.dayNumber}
                           </h4>
-                          <p className="mt-0.5 text-xs text-[#717171]">
-                            Add a cafe, rooftop bar, or detour—costs sync live to your couple budget.
-                          </p>
 
-                          <div className="mt-3.5 grid grid-cols-1 sm:grid-cols-12 gap-3">
+                          <div className="mt-3 grid grid-cols-1 sm:grid-cols-12 gap-3">
                             <div className="sm:col-span-6">
                               <label
                                 htmlFor={`custom-stop-title-${day.dayNumber}`}
                                 className="block text-xs font-medium text-[#222222] mb-1"
                               >
-                                Place or Activity Name
+                                Place or Activity
                               </label>
                               <input
                                 id={`custom-stop-title-${day.dayNumber}`}
@@ -777,8 +770,8 @@ export function ItineraryView({
                                   setCustomTitle(e.target.value);
                                   if (formError) setFormError('');
                                 }}
-                                placeholder="e.g. Vertigo Banyan Tree Sunset Drinks"
-                                className="w-full px-3 py-2.5 text-base sm:text-sm bg-white border border-[#DDDDDD] rounded-lg text-[#222222] placeholder:text-[#717171]/70 min-h-[44px] focus-visible:outline-2 focus-visible:outline-[#FF385C]"
+                                placeholder="e.g. Vertigo Rooftop Bar"
+                                className="w-full px-3 py-2 text-base sm:text-sm bg-white border border-[#DDDDDD] rounded-lg text-[#222222] placeholder:text-[#717171]/70 min-h-[44px] focus-visible:outline-2 focus-visible:outline-[#FF385C]"
                               />
                             </div>
 
@@ -787,7 +780,7 @@ export function ItineraryView({
                                 htmlFor={`custom-stop-time-${day.dayNumber}`}
                                 className="block text-xs font-medium text-[#222222] mb-1"
                               >
-                                Time of Day
+                                Time
                               </label>
                               <select
                                 id={`custom-stop-time-${day.dayNumber}`}
@@ -795,7 +788,7 @@ export function ItineraryView({
                                 onChange={(e) =>
                                   setCustomTime(e.target.value as TimeOfDay)
                                 }
-                                className="w-full px-3 py-2.5 text-base sm:text-sm bg-white border border-[#DDDDDD] rounded-lg text-[#222222] min-h-[44px] focus-visible:outline-2 focus-visible:outline-[#FF385C]"
+                                className="w-full px-3 py-2 text-base sm:text-sm bg-white border border-[#DDDDDD] rounded-lg text-[#222222] min-h-[44px] focus-visible:outline-2 focus-visible:outline-[#FF385C]"
                               >
                                 {TIME_OPTIONS.map((t) => (
                                   <option key={t} value={t}>
@@ -810,7 +803,7 @@ export function ItineraryView({
                                 htmlFor={`custom-stop-cost-${day.dayNumber}`}
                                 className="block text-xs font-medium text-[#222222] mb-1"
                               >
-                                Couple Cost (Rs.)
+                                Cost for 2 (Rs.)
                               </label>
                               <input
                                 id={`custom-stop-cost-${day.dayNumber}`}
@@ -821,7 +814,7 @@ export function ItineraryView({
                                 value={customCost}
                                 onChange={(e) => setCustomCost(e.target.value)}
                                 placeholder="0"
-                                className="w-full px-3 py-2.5 text-base sm:text-sm font-mono tabular-nums bg-white border border-[#DDDDDD] rounded-lg text-[#222222] placeholder:text-[#717171]/70 min-h-[44px] focus-visible:outline-2 focus-visible:outline-[#FF385C]"
+                                className="w-full px-3 py-2 text-base sm:text-sm font-mono tabular-nums bg-white border border-[#DDDDDD] rounded-lg text-[#222222] placeholder:text-[#717171]/70 min-h-[44px] focus-visible:outline-2 focus-visible:outline-[#FF385C]"
                               />
                             </div>
 
@@ -830,15 +823,15 @@ export function ItineraryView({
                                 htmlFor={`custom-stop-note-${day.dayNumber}`}
                                 className="block text-xs font-medium text-[#222222] mb-1"
                               >
-                                Quick Note (optional)
+                                Note (optional)
                               </label>
                               <input
                                 id={`custom-stop-note-${day.dayNumber}`}
                                 type="text"
                                 value={customNote}
                                 onChange={(e) => setCustomNote(e.target.value)}
-                                placeholder="e.g. Reserve outdoor balcony table 1 week ahead"
-                                className="w-full px-3 py-2.5 text-base sm:text-sm bg-white border border-[#DDDDDD] rounded-lg text-[#222222] placeholder:text-[#717171]/70 min-h-[44px] focus-visible:outline-2 focus-visible:outline-[#FF385C]"
+                                placeholder="e.g. Reserve outdoor table ahead"
+                                className="w-full px-3 py-2 text-base sm:text-sm bg-white border border-[#DDDDDD] rounded-lg text-[#222222] placeholder:text-[#717171]/70 min-h-[44px] focus-visible:outline-2 focus-visible:outline-[#FF385C]"
                               />
                             </div>
                           </div>
@@ -846,7 +839,7 @@ export function ItineraryView({
                           {formError && (
                             <p
                               role="alert"
-                              className="mt-2.5 text-xs font-medium text-[#C13515]"
+                              className="mt-2 text-xs font-medium text-[#C13515]"
                             >
                               {formError}
                             </p>
@@ -855,9 +848,9 @@ export function ItineraryView({
                           <div className="mt-3.5 flex items-center gap-2.5">
                             <button
                               type="submit"
-                              className="px-4 py-2.5 text-xs sm:text-sm font-semibold text-white bg-[#FF385C] hover:bg-[#E31C5F] rounded-lg transition-colors min-h-[44px] cursor-pointer"
+                              className="px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-[#FF385C] hover:bg-[#E31C5F] rounded-lg transition-colors min-h-[44px] cursor-pointer"
                             >
-                              Save Stop
+                              Save
                             </button>
                             <button
                               type="button"
@@ -865,7 +858,7 @@ export function ItineraryView({
                                 setAddingForDay(null);
                                 setFormError('');
                               }}
-                              className="px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#717171] hover:text-[#222222] min-h-[44px] cursor-pointer"
+                              className="px-4 py-2 text-xs sm:text-sm font-semibold text-[#717171] hover:text-[#222222] min-h-[44px] cursor-pointer"
                             >
                               Cancel
                             </button>
@@ -879,22 +872,20 @@ export function ItineraryView({
                             onSelectDay(day.dayNumber);
                             handleOpenAddForm(day.dayNumber);
                           }}
-                          className="w-full flex items-center justify-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#717171] hover:text-[#222222] bg-[#F7F7F7] hover:bg-[#F0F0F0] border border-dashed border-[#DDDDDD] rounded-xl transition-colors min-h-[44px] cursor-pointer"
+                          className="w-full flex items-center justify-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#717171] hover:text-[#222222] bg-[#F7F7F7] hover:bg-[#EBEBEB]/60 rounded-xl transition-colors min-h-[44px] cursor-pointer"
                         >
                           <Plus className="w-4 h-4 text-[#FF385C]" aria-hidden="true" />
-                          <span>Add a place to Day {day.dayNumber}</span>
+                          <span>Add stop to Day {day.dayNumber}</span>
                         </button>
                       )}
                     </div>
 
-                    {/* Interactive Experiences & Decisions for This Day */}
-                    {dayExperiences.length > 0 && (
+                    {/* Actionable Tickets & Day Choices Only (No Duplicate Free-Entry Cards) */}
+                    {actionableExperiences.length > 0 && (
                       <div className="pt-5 border-t border-[#EBEBEB]">
-                        <div className="mb-3.5">
+                        <div className="mb-3">
                           <h4 className="text-sm font-semibold text-[#222222]">
-                            {day.decisionGroup
-                              ? 'Experiences & Couple Choice'
-                              : 'Featured Tickets & Stops'}
+                            {day.decisionGroup ? 'Choose Ticket Option' : 'Ticket Option'}
                           </h4>
                           {day.decisionPrompt && (
                             <p className="mt-0.5 text-xs text-[#717171]">
@@ -903,8 +894,12 @@ export function ItineraryView({
                           )}
                         </div>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                          {dayExperiences.map((exp) => {
+                        <div
+                          className={`grid grid-cols-1 ${
+                            actionableExperiences.length > 1 ? 'sm:grid-cols-2' : ''
+                          } gap-4`}
+                        >
+                          {actionableExperiences.map((exp) => {
                             const isDecisionOption = Boolean(
                               day.decisionGroup &&
                                 exp.decisionGroup === day.decisionGroup
@@ -930,89 +925,78 @@ export function ItineraryView({
                             return (
                               <div
                                 key={exp.id}
-                                className={`p-4 rounded-xl border transition-colors flex flex-col justify-between ${
+                                className={`rounded-xl border overflow-hidden transition-colors flex flex-col justify-between ${
                                   isSelectedDecision ||
                                   (isPetronas && state.includePetronas)
                                     ? 'bg-[#FFF8F9] border-[#FF385C]'
-                                    : 'bg-white border-[#EBEBEB] hover:border-[#DDDDDD]'
+                                    : 'bg-white border-[#EBEBEB]'
                                 }`}
                               >
                                 <div>
-                                  <div className="mb-3 -mx-4 -mt-4">
-                                    <PhotoCarousel
-                                      images={getExperienceGallery(exp)}
-                                      title={exp.name}
-                                      heightClass="h-44 sm:h-48"
-                                      roundedClass="rounded-t-xl rounded-b-none"
-                                      compact
-                                    />
-                                  </div>
-                                  <div className="flex items-center justify-between gap-2 text-xs text-[#717171]">
-                                    <span>{exp.category}</span>
-                                    {exp.rating && (
-                                      <span className="inline-flex items-center gap-1 font-mono tabular-nums text-[#222222] font-semibold">
-                                        <Star
-                                          className="w-3 h-3 fill-[#222222] text-[#222222]"
-                                          aria-hidden="true"
-                                        />
-                                        {exp.rating.toFixed(1)} ({exp.reviewCount})
-                                      </span>
-                                    )}
-                                  </div>
+                                  <PhotoCarousel
+                                    images={getExperienceGallery(exp)}
+                                    title={exp.name}
+                                    heightClass="h-40 sm:h-44"
+                                    roundedClass="rounded-none"
+                                    compact
+                                  />
 
-                                  <h5 className="mt-1.5 text-sm font-semibold text-[#222222] leading-snug">
-                                    {exp.name}
-                                  </h5>
+                                  <div className="p-4">
+                                    <div className="flex items-center justify-between gap-2 text-xs text-[#717171]">
+                                      <span>{exp.category}</span>
+                                      {exp.rating && (
+                                        <span className="inline-flex items-center gap-1 font-mono tabular-nums text-[#222222] font-semibold">
+                                          <Star
+                                            className="w-3 h-3 fill-[#222222] text-[#222222]"
+                                            aria-hidden="true"
+                                          />
+                                          {exp.rating.toFixed(1)} ({exp.reviewCount})
+                                        </span>
+                                      )}
+                                    </div>
 
-                                  <p className="mt-1 text-xs text-[#717171] leading-relaxed">
-                                    {exp.subtitle}
-                                  </p>
+                                    <h5 className="mt-1 text-sm font-semibold text-[#222222] leading-snug">
+                                      {exp.name}
+                                    </h5>
 
-                                  <div className="mt-2.5 flex flex-wrap items-center gap-3 text-xs">
-                                    <a
-                                      href={klookUrl}
-                                      target="_blank"
-                                      rel="noopener noreferrer"
-                                      onClick={(e) => e.stopPropagation()}
-                                      className="inline-flex items-center gap-1 font-semibold text-[#FF385C] hover:text-[#E31C5F] underline underline-offset-2 py-1"
-                                    >
-                                      <span>Book on Klook</span>
-                                      <ExternalLink className="w-3 h-3" aria-hidden="true" />
-                                    </a>
-                                    <a
-                                      href={placeMapsUrl}
-                                      target="_blank"
-                                      rel="noopener noreferrer"
-                                      onClick={(e) => e.stopPropagation()}
-                                      className="inline-flex items-center gap-1 font-semibold text-[#222222] hover:text-[#FF385C] underline underline-offset-2 py-1"
-                                    >
-                                      <span>Google Maps</span>
-                                      <ExternalLink className="w-3 h-3" aria-hidden="true" />
-                                    </a>
+                                    <div className="mt-2.5 flex flex-wrap items-center gap-3 text-xs">
+                                      <a
+                                        href={klookUrl}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        onClick={(e) => e.stopPropagation()}
+                                        className="inline-flex items-center gap-1 font-semibold text-[#FF385C] hover:text-[#E31C5F] underline underline-offset-2 py-1"
+                                      >
+                                        <span>Book on Klook</span>
+                                        <ExternalLink className="w-3 h-3" aria-hidden="true" />
+                                      </a>
+                                      <a
+                                        href={placeMapsUrl}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        onClick={(e) => e.stopPropagation()}
+                                        className="inline-flex items-center gap-1 font-semibold text-[#222222] hover:text-[#FF385C] underline underline-offset-2 py-1"
+                                      >
+                                        <span>Google Maps</span>
+                                        <ExternalLink className="w-3 h-3" aria-hidden="true" />
+                                      </a>
+                                    </div>
                                   </div>
                                 </div>
 
-                                <div className="mt-3 pt-3 border-t border-[#EBEBEB] flex items-end justify-between gap-2">
+                                <div className="px-4 pb-4 pt-3 border-t border-[#EBEBEB] flex items-end justify-between gap-2">
                                   <div>
-                                    {exp.pricingBasis === 'free' ? (
-                                      <p className="font-mono text-xs sm:text-sm font-semibold text-[#222222]">
-                                        Free Entry
-                                      </p>
-                                    ) : (
-                                      <>
-                                        <p className="font-mono text-sm font-semibold text-[#222222] tabular-nums whitespace-nowrap">
-                                          {formatINR(exp.priceInr)}
-                                          <span className="text-[11px] font-normal text-[#717171] ml-1">
-                                            {exp.pricingBasis === 'per_group'
-                                              ? '/ couple'
-                                              : '/ pax'}
-                                          </span>
-                                        </p>
-                                        <p className="text-[11px] text-[#717171] font-mono tabular-nums whitespace-nowrap">
-                                          Couple: {formatINR(coupleCost)}
-                                        </p>
-                                      </>
-                                    )}
+                                    <p className="font-mono text-sm font-semibold text-[#222222] tabular-nums whitespace-nowrap">
+                                      {formatINR(exp.priceInr)}
+                                      <span className="text-[11px] font-normal text-[#717171] ml-1">
+                                        {exp.pricingBasis === 'per_group'
+                                          ? '/ 2 pax'
+                                          : '/ pax'}
+                                      </span>
+                                    </p>
+                                    <p className="text-[11px] text-[#717171] font-mono tabular-nums whitespace-nowrap">
+                                      2 pax: {formatINR(coupleCost)}
+                                    </p>
                                   </div>
 
                                   {isDecisionOption && day.decisionGroup && (
@@ -1026,15 +1010,13 @@ export function ItineraryView({
                                         );
                                       }}
                                       aria-pressed={Boolean(isSelectedDecision)}
-                                      className={`px-3 py-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 min-h-[44px] sm:min-h-[38px] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#FF385C] ${
+                                      className={`px-3 py-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 min-h-[40px] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#FF385C] ${
                                         isSelectedDecision
                                           ? 'bg-[#FF385C] text-white'
                                           : 'bg-white text-[#222222] border border-[#222222] hover:bg-[#F7F7F7]'
                                       }`}
                                     >
-                                      {isSelectedDecision
-                                        ? 'Selected'
-                                        : 'Choose Option'}
+                                      {isSelectedDecision ? 'Selected' : 'Select'}
                                     </button>
                                   )}
 
@@ -1046,15 +1028,13 @@ export function ItineraryView({
                                         onTogglePetronas();
                                       }}
                                       aria-pressed={state.includePetronas}
-                                      className={`px-3 py-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 min-h-[44px] sm:min-h-[38px] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#FF385C] ${
+                                      className={`px-3 py-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 min-h-[40px] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#FF385C] ${
                                         isIncluded
                                           ? 'bg-[#FF385C] text-white'
                                           : 'bg-white text-[#222222] border border-[#222222] hover:bg-[#F7F7F7]'
                                       }`}
                                     >
-                                      {isIncluded
-                                        ? 'In Budget'
-                                        : 'Include Ticket'}
+                                      {isIncluded ? 'In Budget' : 'Include'}
                                     </button>
                                   )}
                                 </div>
@@ -1071,7 +1051,7 @@ export function ItineraryView({
           })}
         </div>
 
-        {/* Right Sticky Wanderlog + Airbnb Google Map Column */}
+        {/* Right Sticky Google Map Column */}
         <aside
           aria-label="Interactive Google Map"
           className={`lg:col-span-5 lg:sticky lg:top-20 ${
@@ -1091,12 +1071,12 @@ export function ItineraryView({
         </aside>
       </div>
 
-      {/* Floating Thumb-Zone Map Switcher on Mobile (only while scrolling itinerary list) */}
+      {/* Floating Mobile Map Button */}
       {workspaceInView && mobilePane === 'list' && (
         <button
           type="button"
           onClick={() => handleToggleMobilePane('map')}
-          aria-label="Open interactive Google Map"
+          aria-label="Open Google Map"
           className="lg:hidden fixed bottom-[70px] right-4 z-30 inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#222222] text-white text-xs font-semibold shadow-lg border border-white/15 min-h-[44px] cursor-pointer active:scale-[0.98] transition-transform"
         >
           <MapIcon className="w-4 h-4 text-[#FF385C]" aria-hidden="true" />

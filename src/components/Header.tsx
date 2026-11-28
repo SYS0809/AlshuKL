@@ -82,9 +82,9 @@ export function Header({ activeTab, onSelectTab, onOpenExport }: HeaderProps) {
             <button
               type="button"
               onClick={onOpenExport}
-              className="px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-[#FF385C] hover:bg-[#E31C5F] rounded-lg transition-colors whitespace-nowrap shrink-0 min-h-[40px] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF385C]"
+              className="px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-[#FF385C] hover:bg-[#E31C5F] rounded-lg transition-colors whitespace-nowrap shrink-0 min-h-[40px] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF385C]"
             >
-              Export Dossier
+              Export
             </button>
           </div>
         </div>

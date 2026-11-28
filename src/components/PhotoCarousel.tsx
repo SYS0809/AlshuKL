@@ -9,6 +9,7 @@ interface PhotoCarouselProps {
   heightClass?: string;
   roundedClass?: string;
   compact?: boolean;
+  bordered?: boolean;
 }
 
 export function PhotoCarousel({
@@ -17,6 +18,7 @@ export function PhotoCarousel({
   heightClass = 'h-48 sm:h-52',
   roundedClass = 'rounded-xl',
   compact = false,
+  bordered = false,
 }: PhotoCarouselProps) {
   const scrollerRef = useRef<HTMLDivElement | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -71,7 +73,9 @@ export function PhotoCarousel({
         role="region"
         aria-roledescription="carousel"
         aria-label={`${title} photo gallery`}
-        className={`relative group overflow-hidden border border-[#EBEBEB] bg-[#F7F7F7] select-none ${roundedClass}`}
+        className={`relative group overflow-hidden bg-[#F7F7F7] select-none ${
+          bordered ? 'border border-[#EBEBEB]' : ''
+        } ${roundedClass}`}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Native Horizontal Touch-Swipe Snap Track */}
@@ -95,12 +99,16 @@ export function PhotoCarousel({
                 fallbackTitle={title}
                 className={`w-full h-full object-cover ${img.objectPosition ?? 'object-center'}`}
               />
-              {/* Measured Contrast Scrim + Slide Caption */}
+              {/* Top & Bottom Measured Contrast Scrims */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 top-0 h-12 bg-gradient-to-b from-black/45 to-transparent"
+              />
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/75 via-black/30 to-transparent"
               />
-              <div className="pointer-events-none absolute inset-x-0 bottom-6 sm:bottom-6 px-3 flex items-end justify-between gap-2">
+              <div className="pointer-events-none absolute inset-x-0 bottom-6 px-3 flex items-end justify-between gap-2">
                 <p
                   className={`text-white font-medium drop-shadow-xs truncate ${
                     compact ? 'text-[11px]' : 'text-xs'
@@ -113,9 +121,9 @@ export function PhotoCarousel({
           ))}
         </div>
 
-        {/* Counter + Lightbox Trigger */}
-        <div className="absolute top-2.5 right-2.5 flex items-center gap-1.5 z-10">
-          <span className="px-2 py-0.5 rounded-full bg-black/60 backdrop-blur-xs text-white font-mono text-[10px] font-semibold tabular-nums">
+        {/* Clean Unboxed Counter + Expand Trigger */}
+        <div className="absolute top-2 right-2.5 flex items-center gap-2 z-10">
+          <span className="text-white/95 font-mono text-[11px] font-semibold tabular-nums drop-shadow-sm">
             {activeIndex + 1} / {total}
           </span>
           <button

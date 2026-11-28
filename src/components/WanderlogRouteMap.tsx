@@ -14,7 +14,6 @@ import {
   Compass,
   ExternalLink,
   Layers,
-  LocateFixed,
   MapPin,
   Navigation,
 } from 'lucide-react';
@@ -672,7 +671,7 @@ export function WanderlogRouteMap({
       <div className="relative w-full h-[380px] sm:h-[440px] lg:h-auto lg:flex-1 lg:min-h-0 bg-[#E5EEF3] overflow-hidden">
         {keyStatus === 'loading' ? (
           <div className="w-full h-full flex items-center justify-center bg-[#F7F7F7] text-xs font-medium text-[#717171]">
-            Loading interactive Google Map...
+            Loading Google Map...
           </div>
         ) : keyStatus === 'ready' && apiKey ? (
           <APIProvider
@@ -697,39 +696,9 @@ export function WanderlogRouteMap({
           <FallbackStopDirectory
             activeDay={activeDay}
             activeStay={activeStay}
-            reason="Google Maps API key not active — open any Day stop directly in Google Maps below."
+            reason="Interactive map unavailable — open stops directly in Google Maps below."
           />
         )}
-
-        {/* Quick Focus Toggle Button */}
-        <button
-          type="button"
-          onClick={() =>
-            setZoomMode((prev) =>
-              prev === activeDay.destination ? 'all' : activeDay.destination
-            )
-          }
-          className="absolute top-3 left-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/95 hover:bg-white text-[#222222] text-xs font-semibold border border-[#DDDDDD] shadow-sm transition-colors cursor-pointer z-20 min-h-[36px]"
-        >
-          <LocateFixed className="w-3.5 h-3.5 text-[#FF385C]" aria-hidden="true" />
-          <span>
-            {zoomMode === activeDay.destination
-              ? 'Full Malaysia Route'
-              : `Focus Day ${activeDay.dayNumber}`}
-          </span>
-        </button>
-
-        {/* Direct Google Maps App / Web Link Pill */}
-        <a
-          href={dayDirectionsUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#222222]/90 hover:bg-[#222222] text-white text-xs font-semibold shadow-sm transition-colors absolute bottom-3 left-3 z-20 min-h-[36px]"
-        >
-          <MapPin className="w-3.5 h-3.5 text-[#FF385C]" aria-hidden="true" />
-          <span>Open Route in Google Maps</span>
-          <ExternalLink className="w-3 h-3" aria-hidden="true" />
-        </a>
       </div>
 
       {/* Floating Airbnb-Style Active Day & Stay Bottom Preview Card */}
