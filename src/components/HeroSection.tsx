@@ -59,14 +59,22 @@ export function HeroSection({
                 onClick={onExploreItinerary}
                 className="inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-5 py-2.5 text-xs sm:text-sm font-semibold text-white bg-[#FF385C] hover:bg-[#E31C5F] rounded-xl sm:rounded-lg transition-colors whitespace-nowrap shrink-0 min-h-[44px] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF385C]"
               >
-                <span>Explore 9-Day Plan</span>
+                <span>9-Day Trip Plan</span>
                 <ArrowDownRight className="w-4 h-4 shrink-0" aria-hidden="true" />
               </button>
 
               <button
                 type="button"
-                onClick={() => onNavigateTab('budget')}
+                onClick={() => onNavigateTab('stays')}
                 className="inline-flex items-center justify-center px-3.5 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#222222] bg-white hover:bg-[#F7F7F7] border border-[#222222] rounded-xl sm:rounded-lg transition-colors whitespace-nowrap shrink-0 min-h-[44px] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#222222]"
+              >
+                Explore Stays &amp; Tours
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onNavigateTab('budget')}
+                className="hidden sm:inline-flex items-center justify-center px-4 py-2.5 text-sm font-semibold text-[#717171] hover:text-[#222222] hover:bg-[#F7F7F7] border border-[#DDDDDD] rounded-lg transition-colors whitespace-nowrap shrink-0 min-h-[44px] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#222222]"
               >
                 Live Budget
               </button>

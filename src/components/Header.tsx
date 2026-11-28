@@ -1,4 +1,4 @@
-import { BedDouble, CalendarDays, ClipboardList, Wallet } from 'lucide-react';
+import { ClipboardList, Luggage, Search, Wallet } from 'lucide-react';
 import type { ActiveTab } from '../types/trip';
 
 interface HeaderProps {
@@ -7,16 +7,25 @@ interface HeaderProps {
   onOpenExport: () => void;
 }
 
-const NAV_ITEMS: {
+const DESKTOP_NAV_ITEMS: {
   id: ActiveTab;
   label: string;
-  mobileLabel: string;
-  icon: typeof CalendarDays;
 }[] = [
-  { id: 'itinerary', label: 'Itinerary', mobileLabel: 'Itinerary', icon: CalendarDays },
-  { id: 'stays', label: 'Stays & Transit', mobileLabel: 'Stays', icon: BedDouble },
-  { id: 'budget', label: 'Budget', mobileLabel: 'Budget', icon: Wallet },
-  { id: 'notes', label: 'Couple Notes', mobileLabel: 'Notes', icon: ClipboardList },
+  { id: 'itinerary', label: 'Trips' },
+  { id: 'stays', label: 'Explore' },
+  { id: 'budget', label: 'Budget' },
+  { id: 'notes', label: 'Checklist' },
+];
+
+const MOBILE_NAV_ITEMS: {
+  id: ActiveTab;
+  label: string;
+  icon: typeof Search;
+}[] = [
+  { id: 'stays', label: 'Explore', icon: Search },
+  { id: 'itinerary', label: 'Trips', icon: Luggage },
+  { id: 'budget', label: 'Budget', icon: Wallet },
+  { id: 'notes', label: 'Checklist', icon: ClipboardList },
 ];
 
 export function Header({ activeTab, onSelectTab, onOpenExport }: HeaderProps) {
@@ -42,7 +51,7 @@ export function Header({ activeTab, onSelectTab, onOpenExport }: HeaderProps) {
             aria-label="Primary navigation"
             className="hidden md:flex items-center gap-8"
           >
-            {NAV_ITEMS.map((item) => {
+            {DESKTOP_NAV_ITEMS.map((item) => {
               const isActive = activeTab === item.id;
               return (
                 <button
@@ -81,13 +90,13 @@ export function Header({ activeTab, onSelectTab, onOpenExport }: HeaderProps) {
         </div>
       </header>
 
-      {/* Fixed Thumb-Zone Bottom Tab Bar on Mobile (56px <= 15% cap with top bar) */}
+      {/* Airbnb-Inspired Fixed Thumb-Zone Bottom Tab Bar on Mobile (Explore & Trips Flow) */}
       <nav
         aria-label="Mobile section navigation"
-        className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#EBEBEB] pb-[env(safe-area-inset-bottom)] no-print"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#EBEBEB] pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_rgba(0,0,0,0.05)] no-print"
       >
         <div className="grid grid-cols-4 items-center h-14">
-          {NAV_ITEMS.map((item) => {
+          {MOBILE_NAV_ITEMS.map((item) => {
             const isActive = activeTab === item.id;
             const Icon = item.icon;
             return (
@@ -96,16 +105,26 @@ export function Header({ activeTab, onSelectTab, onOpenExport }: HeaderProps) {
                 type="button"
                 onClick={() => onSelectTab(item.id)}
                 aria-current={isActive ? 'page' : undefined}
-                className={`flex flex-col items-center justify-center gap-0.5 h-full min-h-[44px] cursor-pointer transition-colors ${
-                  isActive ? 'text-[#FF385C]' : 'text-[#717171]'
+                className={`relative flex flex-col items-center justify-center gap-0.5 h-full min-h-[44px] cursor-pointer transition-colors ${
+                  isActive ? 'text-[#FF385C]' : 'text-[#717171] hover:text-[#222222]'
                 }`}
               >
+                {isActive && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute top-0 w-7 h-0.5 rounded-full bg-[#FF385C]"
+                  />
+                )}
                 <Icon
-                  className={`w-5 h-5 ${isActive ? 'stroke-[2.25]' : 'stroke-[1.75]'}`}
+                  className={`w-[21px] h-[21px] ${isActive ? 'stroke-[2.25]' : 'stroke-[1.75]'}`}
                   aria-hidden="true"
                 />
-                <span className="text-[11px] font-semibold tracking-tight leading-none whitespace-nowrap">
-                  {item.mobileLabel}
+                <span
+                  className={`text-[10.5px] tracking-tight leading-none whitespace-nowrap ${
+                    isActive ? 'font-semibold' : 'font-medium'
+                  }`}
+                >
+                  {item.label}
                 </span>
               </button>
             );

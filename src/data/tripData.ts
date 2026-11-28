@@ -10,10 +10,16 @@ import type {
 
 export const IMAGES = {
   klHero: '/src/assets/images/hero_kl_petronas_1795873585049.jpg',
-  gentingClouds: '/src/assets/images/genting_skyway_clouds_1795873586541.jpg',
-  langkawiSkybridge: '/src/assets/images/langkawi_skybridge_coast_1795873587424.jpg',
-  pantaiSunset: '/src/assets/images/pantai_tengah_sunset_1795873587923.jpg',
+  petronasSkybridge: '/src/assets/images/petronas_skybridge_view_1795882913287.jpg',
+  klHeritageMarket: '/src/assets/images/kl_heritage_market_1795882914431.jpg',
+  klThemePark: '/src/assets/images/kl_theme_park_thrills_1795882917257.jpg',
   klSuite: '/src/assets/images/kl_stay_suite_1795873589762.jpg',
+  gentingClouds: '/src/assets/images/genting_skyway_clouds_1795873586541.jpg',
+  gentingSkyworlds: '/src/assets/images/genting_skyworlds_park_1795882918173.jpg',
+  langkawiSkybridge: '/src/assets/images/langkawi_skybridge_coast_1795873587424.jpg',
+  langkawiKayak: '/src/assets/images/langkawi_mangrove_kayak_1795882919440.jpg',
+  langkawiBeachResort: '/src/assets/images/langkawi_beach_resort_1795882919120.jpg',
+  pantaiSunset: '/src/assets/images/pantai_tengah_sunset_1795873587923.jpg',
 } as const;
 
 export const MYR_PER_INR = 1 / 19.5; // Approx 1 MYR ≈ Rs. 19.50

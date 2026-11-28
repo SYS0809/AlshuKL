@@ -34,8 +34,13 @@ import {
   isFlightSlot,
   isStayCheckInSlot,
 } from '../utils/bookingLinks';
+import {
+  getDayGallery,
+  getExperienceGallery,
+  getSlotGallery,
+} from '../data/galleries';
 import { formatINR, getExperienceCoupleCost } from '../utils/budget';
-import { ResilientImage } from './ResilientImage';
+import { PhotoCarousel } from './PhotoCarousel';
 import { WanderlogRouteMap } from './WanderlogRouteMap';
 
 interface ItineraryViewProps {
@@ -399,17 +404,15 @@ export function ItineraryView({
                 {/* Expanded Day Body */}
                 {!isCollapsed && (
                   <div className="p-3.5 sm:p-6 space-y-5 sm:space-y-6">
-                    {/* Compact Destination Photo Strip & Overview */}
-                    <div className="flex flex-col sm:flex-row gap-3.5 sm:gap-4 items-stretch">
-                      <div className="sm:w-44 h-36 sm:h-auto rounded-xl overflow-hidden shrink-0 border border-[#EBEBEB]">
-                        <ResilientImage
-                          src={day.heroImage}
-                          alt={day.heroAlt}
-                          fallbackTitle={day.destinationLabel}
-                          className="w-full h-full object-cover"
-                        />
-                      </div>
-                      <div className="flex flex-col justify-between py-0.5">
+                    {/* 5-Photo Day Highlights Carousel & Overview */}
+                    <div className="space-y-3.5">
+                      <PhotoCarousel
+                        images={getDayGallery(day)}
+                        title={`Day ${day.dayNumber}: ${day.title}`}
+                        heightClass="h-48 sm:h-56"
+                        roundedClass="rounded-xl"
+                      />
+                      <div className="flex flex-col justify-between">
                         <p className="text-sm text-[#484848] leading-relaxed">
                           {day.summary}
                         </p>
@@ -562,7 +565,17 @@ export function ItineraryView({
                                   </button>
                                 </div>
 
-                                <p className="mt-2 text-xs sm:text-sm text-[#484848] leading-relaxed">
+                                <div className="mt-3">
+                                  <PhotoCarousel
+                                    images={getSlotGallery(slot, day.destination)}
+                                    title={slot.placeName ?? slot.title}
+                                    heightClass="h-44 sm:h-48"
+                                    roundedClass="rounded-lg"
+                                    compact
+                                  />
+                                </div>
+
+                                <p className="mt-3 text-xs sm:text-sm text-[#484848] leading-relaxed">
                                   {slot.description}
                                 </p>
 
@@ -925,6 +938,15 @@ export function ItineraryView({
                                 }`}
                               >
                                 <div>
+                                  <div className="mb-3 -mx-4 -mt-4">
+                                    <PhotoCarousel
+                                      images={getExperienceGallery(exp)}
+                                      title={exp.name}
+                                      heightClass="h-44 sm:h-48"
+                                      roundedClass="rounded-t-xl rounded-b-none"
+                                      compact
+                                    />
+                                  </div>
                                   <div className="flex items-center justify-between gap-2 text-xs text-[#717171]">
                                     <span>{exp.category}</span>
                                     {exp.rating && (

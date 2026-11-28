@@ -304,6 +304,14 @@ export default function App() {
             onSelectStay={handleSelectStay}
             onUpdateFlightPrice={handleUpdateFlightPrice}
             onToggleLgkTransfer={handleToggleLgkTransfer}
+            onOpenTripDay={(dayNumber) => {
+              handleSelectDay(dayNumber);
+              setActiveTab('itinerary');
+              setTimeout(() => {
+                const el = document.getElementById(`itinerary-day-${dayNumber}`);
+                if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }, 60);
+            }}
           />
         )}
 

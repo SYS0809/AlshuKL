@@ -13,6 +13,13 @@ export interface MapPinCoord {
   lng: number;
 }
 
+export interface GalleryImage {
+  src: string;
+  alt: string;
+  caption: string;
+  objectPosition?: string;
+}
+
 export interface ScheduleSlot {
   id: string;
   timeOfDay: TimeOfDay;
@@ -25,6 +32,7 @@ export interface ScheduleSlot {
   description: string;
   coupleTip?: string;
   isImprovised?: boolean;
+  gallery?: GalleryImage[];
 }
 
 export interface ExperienceOption {
@@ -40,6 +48,7 @@ export interface ExperienceOption {
   decisionGroup?: 'day3_park' | 'day5_genting' | 'day7_skycab' | 'day8_nature';
   isRecommended?: boolean;
   notes?: string;
+  gallery?: GalleryImage[];
 }
 
 export interface ItineraryDay {
@@ -55,6 +64,7 @@ export interface ItineraryDay {
   paceNote: string;
   heroImage: string;
   heroAlt: string;
+  gallery?: GalleryImage[];
   mapCenter: MapPinCoord;
   slots: ScheduleSlot[];
   experienceIds: string[];
@@ -78,6 +88,7 @@ export interface StayOption {
   coupleNote: string;
   isUserProvided: boolean;
   image?: string;
+  gallery?: GalleryImage[];
 }
 
 export interface TransitItem {
@@ -91,6 +102,7 @@ export interface TransitItem {
   rating?: number;
   reviews?: string;
   toggleable?: boolean;
+  gallery?: GalleryImage[];
 }
 
 export interface CustomActivity {
