@@ -1,7 +1,9 @@
-import { ArrowDownRight } from 'lucide-react';
+import { ArrowDownRight, CalendarClock } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { IMAGES } from '../data/tripData';
 import type { ActiveTab, BudgetSummary } from '../types/trip';
 import { formatINR } from '../utils/budget';
+import { getDepartureCountdown, padCountdownUnit } from '../utils/countdown';
 import { ResilientImage } from './ResilientImage';
 
 interface HeroSectionProps {
@@ -15,6 +17,22 @@ export function HeroSection({
   onExploreItinerary,
   onNavigateTab,
 }: HeroSectionProps) {
+  const [countdown, setCountdown] = useState(() => getDepartureCountdown());
+
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setCountdown(getDepartureCountdown());
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  const units = [
+    { label: 'Days', value: String(countdown.days), accent: true },
+    { label: 'Hours', value: padCountdownUnit(countdown.hours), accent: false },
+    { label: 'Mins', value: padCountdownUnit(countdown.minutes), accent: false },
+    { label: 'Secs', value: padCountdownUnit(countdown.seconds), accent: false },
+  ];
+
   return (
     <section id="top" className="border-b border-black/[0.07] bg-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-9 pb-6 sm:pb-8">
@@ -37,6 +55,51 @@ export function HeroSection({
                 3 nights in Kuala Lumpur, 2 nights in Genting Highlands, and 3 nights on Pantai
                 Tengah for two—paced across skyline views, mountain rides, and beach time.
               </p>
+
+              {/* Prominent Days Until Departure Countdown */}
+              <div
+                data-testid="departure-countdown"
+                aria-label="Days until departure countdown"
+                className="mt-4 sm:mt-5 rounded-2xl border border-black/[0.08] bg-[#FAFAFA] p-3.5 sm:p-4 max-w-lg"
+              >
+                <div className="flex items-center justify-between gap-2 mb-2.5">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#181818]">
+                    <CalendarClock className="w-3.5 h-3.5 text-[#FF385C]" aria-hidden="true" />
+                    Days Until Departure
+                  </span>
+                  <span className="text-[11px] font-medium text-[#6A6A6A] tabular-nums">
+                    Dec 12, 2026
+                  </span>
+                </div>
+
+                {countdown.status === 'upcoming' ? (
+                  <div className="grid grid-cols-4 gap-2">
+                    {units.map((unit) => (
+                      <div
+                        key={unit.label}
+                        className="rounded-xl bg-white border border-black/[0.07] px-2 py-2 text-center"
+                      >
+                        <p
+                          className={`text-lg sm:text-2xl font-bold tracking-[-0.03em] tabular-nums leading-none ${
+                            unit.accent ? 'text-[#FF385C]' : 'text-[#181818]'
+                          }`}
+                        >
+                          {unit.value}
+                        </p>
+                        <p className="mt-1 text-[10px] sm:text-[11px] font-medium uppercase tracking-[0.04em] text-[#6A6A6A]">
+                          {unit.label}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-sm font-semibold text-[#FF385C]">
+                    {countdown.status === 'ongoing'
+                      ? 'Trip Underway · Malaysia Dec 12–20, 2026'
+                      : 'Malaysia Trip Completed · Dec 2026'}
+                  </p>
+                )}
+              </div>
             </div>
 
             <div className="mt-5 sm:mt-6 grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5">
