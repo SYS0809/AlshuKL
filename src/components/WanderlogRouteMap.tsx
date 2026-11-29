@@ -597,14 +597,14 @@ export function WanderlogRouteMap({
   return (
     <div
       data-testid="wanderlog-route-map"
-      className="bg-white border border-[#DDDDDD] rounded-2xl overflow-hidden shadow-sm flex flex-col lg:h-[calc(100vh-6.25rem)]"
+      className="bg-white border border-black/[0.08] rounded-2xl overflow-hidden shadow-[0_1px_2px_rgba(0,0,0,0.04),0_8px_24px_rgba(0,0,0,0.06)] flex flex-col lg:h-[calc(100vh-6rem)]"
     >
       {/* Map Header Controls */}
-      <div className="px-3.5 sm:px-4 py-2.5 border-b border-[#EBEBEB] bg-white space-y-2">
+      <div className="px-3.5 sm:px-4 py-2.5 border-b border-black/[0.06] bg-white space-y-2">
         <div className="flex items-center justify-between gap-2 min-w-0">
           <div className="flex items-center gap-2 min-w-0">
             <Compass className="w-4 h-4 text-[#FF385C] shrink-0" aria-hidden="true" />
-            <span className="text-xs font-semibold text-[#222222] truncate">
+            <span className="text-xs font-semibold tracking-[-0.01em] text-[#181818] truncate">
               {CHAPTER_LABELS[zoomMode]}
             </span>
           </div>
@@ -613,7 +613,7 @@ export function WanderlogRouteMap({
             href={dayDirectionsUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#FFF0F3] hover:bg-[#FFE4EA] text-[#FF385C] text-[11px] font-semibold whitespace-nowrap shrink-0 min-h-[32px]"
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#FFF0F3] hover:bg-[#FFE3E9] active:scale-[0.97] text-[#FF385C] text-[11px] font-semibold transition-[background-color,transform] duration-150 whitespace-nowrap shrink-0 min-h-[30px]"
           >
             <span>Google Maps</span>
             <ExternalLink className="w-3 h-3" aria-hidden="true" />
@@ -624,7 +624,7 @@ export function WanderlogRouteMap({
           <div
             role="group"
             aria-label="Zoom Google Map to trip chapter"
-            className="flex items-center gap-0.5 p-0.5 bg-[#F7F7F7] border border-[#EBEBEB] rounded-lg min-w-0"
+            className="flex items-center gap-0.5 p-0.5 bg-black/[0.045] rounded-lg min-w-0"
           >
             {(
               [
@@ -641,10 +641,10 @@ export function WanderlogRouteMap({
                   type="button"
                   onClick={() => setZoomMode(opt.id)}
                   aria-pressed={active}
-                  className={`px-2 sm:px-2.5 py-1 text-[11px] font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 min-h-[32px] cursor-pointer ${
+                  className={`px-2 sm:px-2.5 py-1 text-[11px] font-semibold rounded-md transition-[background-color,color,box-shadow] duration-150 whitespace-nowrap shrink-0 min-h-[30px] cursor-pointer ${
                     active
-                      ? 'bg-[#222222] text-white'
-                      : 'text-[#717171] hover:text-[#222222]'
+                      ? 'bg-white text-[#181818] shadow-[0_1px_2px_rgba(0,0,0,0.08)]'
+                      : 'text-[#6A6A6A] hover:text-[#181818]'
                   }`}
                 >
                   {opt.label}
@@ -659,9 +659,9 @@ export function WanderlogRouteMap({
               setMapTypeId((prev) => (prev === 'roadmap' ? 'hybrid' : 'roadmap'))
             }
             aria-label={`Switch to ${mapTypeId === 'roadmap' ? 'satellite' : 'map'} view`}
-            className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold rounded-lg border border-[#DDDDDD] bg-white hover:bg-[#F7F7F7] text-[#222222] whitespace-nowrap shrink-0 min-h-[34px] cursor-pointer"
+            className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold rounded-lg border border-black/[0.12] bg-white hover:bg-black/[0.03] active:scale-[0.97] text-[#181818] transition-[background-color,transform] duration-150 whitespace-nowrap shrink-0 min-h-[32px] cursor-pointer"
           >
-            <Layers className="w-3.5 h-3.5 text-[#717171]" aria-hidden="true" />
+            <Layers className="w-3.5 h-3.5 text-[#6A6A6A]" aria-hidden="true" />
             <span>{mapTypeId === 'roadmap' ? 'Satellite' : 'Map'}</span>
           </button>
         </div>
@@ -670,7 +670,7 @@ export function WanderlogRouteMap({
       {/* Real Interactive Google Map Viewport */}
       <div className="relative w-full h-[380px] sm:h-[440px] lg:h-auto lg:flex-1 lg:min-h-0 bg-[#E5EEF3] overflow-hidden">
         {keyStatus === 'loading' ? (
-          <div className="w-full h-full flex items-center justify-center bg-[#F7F7F7] text-xs font-medium text-[#717171]">
+          <div className="w-full h-full flex items-center justify-center bg-[#FAFAFA] text-xs font-medium text-[#6A6A6A]">
             Loading Google Map...
           </div>
         ) : keyStatus === 'ready' && apiKey ? (
@@ -701,10 +701,10 @@ export function WanderlogRouteMap({
         )}
       </div>
 
-      {/* Floating Airbnb-Style Active Day & Stay Bottom Preview Card */}
-      <div className="p-3.5 bg-white border-t border-[#EBEBEB]">
+      {/* Active Day & Stay Bottom Preview Bar */}
+      <div className="p-3.5 bg-white border-t border-black/[0.06]">
         <div className="flex items-center gap-3">
-          <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl overflow-hidden shrink-0 border border-[#EBEBEB]">
+          <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl overflow-hidden shrink-0 ring-1 ring-inset ring-black/[0.08]">
             <ResilientImage
               src={activeDay.heroImage}
               alt={activeDay.heroAlt}
@@ -714,24 +714,24 @@ export function WanderlogRouteMap({
           </div>
 
           <div className="min-w-0 flex-1">
-            <div className="flex items-center justify-between gap-2 text-[11px] text-[#717171]">
-              <span className="font-semibold text-[#FF385C] font-mono tabular-nums whitespace-nowrap shrink-0">
+            <div className="flex items-center justify-between gap-2 text-[11px] text-[#6A6A6A] tabular-nums">
+              <span className="font-semibold text-[#FF385C] whitespace-nowrap shrink-0">
                 Day {activeDay.dayNumber} · {activeDay.dateLabel}
               </span>
               <span className="truncate">{activeChapter?.climate}</span>
             </div>
 
-            <p className="mt-0.5 text-sm font-semibold text-[#222222] truncate">
+            <p className="mt-0.5 text-sm font-semibold tracking-[-0.015em] text-[#181818] truncate">
               {activeDay.title}
             </p>
 
             {activeStay && (
-              <div className="mt-1 flex items-center justify-between gap-2 text-xs text-[#717171]">
+              <div className="mt-1 flex items-center justify-between gap-2 text-xs text-[#6A6A6A]">
                 <a
                   href={buildGoogleMapsStayUrl(activeStay)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="truncate font-medium text-[#222222] hover:text-[#FF385C] underline underline-offset-2 decoration-[#DDDDDD] inline-flex items-center gap-1"
+                  className="truncate font-medium text-[#181818] hover:text-[#FF385C] underline underline-offset-2 decoration-black/20 inline-flex items-center gap-1"
                 >
                   <span className="truncate">{activeStay.name}</span>
                   <ExternalLink className="w-3 h-3 shrink-0" aria-hidden="true" />
@@ -740,7 +740,7 @@ export function WanderlogRouteMap({
                   href={buildAgodaStayUrl(activeStay)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="font-semibold text-[#FF385C] hover:text-[#E31C5F] whitespace-nowrap shrink-0"
+                  className="font-semibold text-[#FF385C] hover:text-[#E31C5F] tabular-nums whitespace-nowrap shrink-0"
                 >
                   Agoda · {formatINR(activeStay.priceTotalInr)}
                 </a>
@@ -753,7 +753,7 @@ export function WanderlogRouteMap({
               <button
                 type="button"
                 onClick={() => onJumpToDayList(activeDay.dayNumber)}
-                className="lg:hidden px-3 py-2 rounded-xl bg-[#222222] text-white text-xs font-semibold min-h-[44px] whitespace-nowrap cursor-pointer"
+                className="lg:hidden px-3 py-2 rounded-xl bg-[#181818] active:scale-[0.97] text-white text-xs font-semibold min-h-[42px] whitespace-nowrap cursor-pointer"
               >
                 Stops
               </button>
@@ -763,7 +763,7 @@ export function WanderlogRouteMap({
                 type="button"
                 onClick={onNavigateStays}
                 aria-label="Inspect stays for this chapter"
-                className="p-2.5 rounded-xl border border-[#DDDDDD] hover:border-[#222222] text-[#222222] bg-[#F7F7F7] hover:bg-white transition-colors shrink-0 min-h-[44px] min-w-[44px] flex items-center justify-center cursor-pointer"
+                className="p-2.5 rounded-xl border border-black/[0.12] hover:border-black/30 text-[#181818] bg-[#FAFAFA] hover:bg-white active:scale-95 transition-[border-color,background-color,transform] duration-150 shrink-0 min-h-[42px] min-w-[42px] flex items-center justify-center cursor-pointer"
               >
                 <Navigation className="w-4 h-4" aria-hidden="true" />
               </button>

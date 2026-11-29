@@ -34,6 +34,7 @@ export function WeatherPackingSummary({
 }: WeatherPackingSummaryProps) {
   const [unit, setUnit] = useState<TempUnit>('C');
   const [expandedDest, setExpandedDest] = useState<DestinationId | null>(null);
+  const [showPacking, setShowPacking] = useState(false);
 
   const existingLabels = new Set(
     checklist.map((item) => item.label.trim().toLowerCase())
@@ -50,38 +51,60 @@ export function WeatherPackingSummary({
     <section
       aria-label="December weather and packing summary"
       data-testid="weather-packing-summary"
-      className="bg-[#F7F7F7]/70 border-b border-[#EBEBEB]"
+      className="bg-[#FAFAFA] border-b border-black/[0.07]"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5">
-          <div>
-            <h2 className="font-display text-xl sm:text-2xl font-semibold text-[#222222] tracking-tight">
-              December Weather &amp; Packing
-            </h2>
-            <p className="mt-1 text-xs sm:text-sm text-[#717171]">
-              Expected mid-December temperatures alongside live conditions
-              {weather.status === 'live' && formattedUpdated
-                ? ` · Updated ${formattedUpdated}`
-                : weather.status === 'loading'
-                ? ' · Updating'
-                : ''}
-            </p>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-black/[0.07]">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+              <h2 className="text-base sm:text-lg font-bold tracking-[-0.02em] text-[#181818]">
+                December Climate
+              </h2>
+              <span className="text-xs text-[#6A6A6A] tabular-nums">
+                {weather.status === 'live' && formattedUpdated
+                  ? `Live · Updated ${formattedUpdated}`
+                  : weather.status === 'loading'
+                  ? 'Updating conditions...'
+                  : 'Seasonal December guide'}
+              </span>
+            </div>
+            {weather.status === 'fallback' && weather.errorMessage && (
+              <p className="mt-1 text-xs text-[#6A6A6A]">{weather.errorMessage}</p>
+            )}
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setShowPacking((v) => !v)}
+              aria-expanded={showPacking}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border transition-[background-color,border-color,transform] duration-150 active:scale-[0.97] whitespace-nowrap shrink-0 min-h-[36px] cursor-pointer ${
+                showPacking
+                  ? 'bg-[#181818] text-white border-[#181818]'
+                  : 'bg-white text-[#181818] border-black/[0.12] hover:border-black/30'
+              }`}
+            >
+              <span>Packing List</span>
+              {showPacking ? (
+                <ChevronUp className="w-3.5 h-3.5" aria-hidden="true" />
+              ) : (
+                <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
+              )}
+            </button>
+
             <div
               role="group"
               aria-label="Temperature unit"
-              className="flex items-center gap-0.5 p-0.5 bg-white border border-[#DDDDDD] rounded-lg"
+              className="flex items-center p-0.5 bg-black/[0.05] rounded-lg"
             >
               <button
                 type="button"
                 onClick={() => setUnit('C')}
                 aria-pressed={unit === 'C'}
-                className={`px-3 py-1.5 text-xs font-mono font-semibold rounded-md transition-colors min-h-[36px] cursor-pointer ${
+                className={`px-2.5 py-1 text-xs font-semibold tabular-nums rounded-md transition-[background-color,color,box-shadow] duration-150 min-h-[32px] cursor-pointer ${
                   unit === 'C'
-                    ? 'bg-[#222222] text-white'
-                    : 'text-[#717171] hover:text-[#222222]'
+                    ? 'bg-white text-[#181818] shadow-[0_1px_2px_rgba(0,0,0,0.08)]'
+                    : 'text-[#6A6A6A] hover:text-[#181818]'
                 }`}
               >
                 °C
@@ -90,10 +113,10 @@ export function WeatherPackingSummary({
                 type="button"
                 onClick={() => setUnit('F')}
                 aria-pressed={unit === 'F'}
-                className={`px-3 py-1.5 text-xs font-mono font-semibold rounded-md transition-colors min-h-[36px] cursor-pointer ${
+                className={`px-2.5 py-1 text-xs font-semibold tabular-nums rounded-md transition-[background-color,color,box-shadow] duration-150 min-h-[32px] cursor-pointer ${
                   unit === 'F'
-                    ? 'bg-[#222222] text-white'
-                    : 'text-[#717171] hover:text-[#222222]'
+                    ? 'bg-white text-[#181818] shadow-[0_1px_2px_rgba(0,0,0,0.08)]'
+                    : 'text-[#6A6A6A] hover:text-[#181818]'
                 }`}
               >
                 °F
@@ -105,7 +128,7 @@ export function WeatherPackingSummary({
               onClick={weather.refresh}
               disabled={weather.status === 'loading'}
               aria-label="Refresh live weather"
-              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#222222] hover:bg-white bg-white border border-[#DDDDDD] hover:border-[#222222] rounded-lg transition-colors whitespace-nowrap shrink-0 min-h-[40px] disabled:opacity-50 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#FF385C]"
+              className="inline-flex items-center justify-center w-9 h-9 text-[#181818] bg-white border border-black/[0.12] hover:border-black/30 active:scale-95 rounded-lg transition-[border-color,transform] duration-150 disabled:opacity-50 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#FF385C]"
             >
               <RefreshCw
                 className={`w-3.5 h-3.5 ${
@@ -113,19 +136,13 @@ export function WeatherPackingSummary({
                 }`}
                 aria-hidden="true"
               />
-              <span>Refresh</span>
             </button>
           </div>
         </div>
 
-        {weather.status === 'fallback' && weather.errorMessage && (
-          <p className="mb-4 text-xs text-[#717171]">
-            {weather.errorMessage}
-          </p>
-        )}
-
-        <div className="flex lg:grid lg:grid-cols-3 gap-4 overflow-x-auto lg:overflow-visible snap-x snap-mandatory pb-1 lg:pb-0 -mx-1 px-1 lg:mx-0 lg:px-0 no-scrollbar">
-          {DEST_ORDER.map((destId) => {
+        {/* Hairline 3-Column Editorial Climate Strip (No Heavy Nested Boxes) */}
+        <div className="pt-4 grid grid-cols-1 lg:grid-cols-3 divide-y lg:divide-y-0 lg:divide-x divide-black/[0.07]">
+          {DEST_ORDER.map((destId, idx) => {
             const profile = DECEMBER_CLIMATE_PROFILES[destId];
             const live = weather.data[destId];
             const isExpanded = expandedDest === destId;
@@ -134,139 +151,100 @@ export function WeatherPackingSummary({
               <div
                 key={destId}
                 data-testid={`weather-card-${destId}`}
-                className="w-[84vw] max-w-[330px] sm:w-[340px] lg:w-auto lg:max-w-none shrink-0 snap-center bg-white border border-[#EBEBEB] rounded-2xl p-4 sm:p-5 flex flex-col justify-between"
+                className={`py-3.5 lg:py-0 ${
+                  idx === 0
+                    ? 'pt-0 lg:pr-6'
+                    : idx === 1
+                    ? 'lg:px-6'
+                    : 'pb-0 lg:pl-6'
+                }`}
               >
-                <div>
-                  <div className="flex items-baseline justify-between gap-2 text-xs text-[#717171]">
-                    <span className="font-mono tabular-nums text-[#FF385C] font-semibold whitespace-nowrap shrink-0">
+                <div className="flex items-baseline justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="text-[11.5px] font-semibold text-[#FF385C] tabular-nums whitespace-nowrap">
                       {profile.stayWindow}
-                    </span>
-                    <span className="truncate">{profile.elevationNote}</span>
+                    </p>
+                    <h3 className="mt-0.5 text-[15px] font-semibold tracking-[-0.015em] text-[#181818]">
+                      {profile.name}
+                    </h3>
                   </div>
 
-                  <h3 className="mt-1 text-base sm:text-lg font-semibold text-[#222222]">
-                    {profile.name}
-                  </h3>
-
-                  <div className="mt-3.5 grid grid-cols-2 gap-4 py-3 border-y border-[#EBEBEB]">
-                    <div>
-                      <p className="text-[11px] text-[#717171]">Expected Dec</p>
+                  <div className="text-right shrink-0">
+                    <p
+                      data-testid={`dec-range-${destId}`}
+                      className="text-base font-bold tracking-[-0.02em] text-[#181818] tabular-nums whitespace-nowrap"
+                    >
+                      {formatTempRange(profile.decLowC, profile.decHighC, unit)}
+                    </p>
+                    {weather.status === 'loading' ? (
+                      <div className="mt-1 h-3 w-14 ml-auto bg-black/[0.08] rounded animate-pulse" />
+                    ) : live && live.currentTempC !== null ? (
                       <p
-                        data-testid={`dec-range-${destId}`}
-                        className="mt-0.5 font-mono text-base font-semibold text-[#222222] tabular-nums whitespace-nowrap"
+                        data-testid={`live-temp-${destId}`}
+                        className="text-[11px] font-medium text-[#FF385C] tabular-nums whitespace-nowrap"
                       >
-                        {formatTempRange(profile.decLowC, profile.decHighC, unit)}
+                        Now {formatTemp(live.currentTempC, unit)}
                       </p>
-                      <p className="mt-0.5 text-[11px] text-[#717171]">
+                    ) : (
+                      <p className="text-[11px] text-[#6A6A6A] tabular-nums whitespace-nowrap">
                         {profile.decRainDays}
                       </p>
-                    </div>
-
-                    <div className="border-l border-[#EBEBEB] pl-4">
-                      <p className="text-[11px] text-[#717171]">Live Now</p>
-                      {weather.status === 'loading' ? (
-                        <div className="mt-1.5 space-y-1.5" aria-busy="true">
-                          <div className="h-5 w-16 bg-[#EBEBEB] rounded animate-pulse" />
-                          <div className="h-3 w-20 bg-[#EBEBEB]/70 rounded animate-pulse" />
-                        </div>
-                      ) : live && live.currentTempC !== null ? (
-                        <>
-                          <p
-                            data-testid={`live-temp-${destId}`}
-                            className="mt-0.5 font-mono text-base font-semibold text-[#FF385C] tabular-nums whitespace-nowrap"
-                          >
-                            {formatTemp(live.currentTempC, unit)}
-                            {live.feelsLikeC !== null && (
-                              <span className="text-[11px] font-normal text-[#717171] ml-1">
-                                feels {formatTemp(live.feelsLikeC, unit)}
-                              </span>
-                            )}
-                          </p>
-                          <p className="mt-0.5 text-[11px] text-[#484848] truncate">
-                            {live.conditionText ?? 'Observed'}
-                          </p>
-                        </>
-                      ) : (
-                        <>
-                          <p className="mt-0.5 font-mono text-base font-semibold text-[#484848] tabular-nums">
-                            {formatTemp((profile.decLowC + profile.decHighC) / 2, unit)} avg
-                          </p>
-                          <p className="mt-0.5 text-[11px] text-[#717171]">
-                            Seasonal guide
-                          </p>
-                        </>
-                      )}
-                    </div>
-                  </div>
-
-                  {live &&
-                    (live.humidityPct !== null ||
-                      live.rainProbPct !== null ||
-                      live.windKmh !== null) && (
-                      <p className="mt-2.5 text-xs text-[#717171] font-mono tabular-nums">
-                        {[
-                          live.humidityPct !== null ? `RH ${live.humidityPct}%` : null,
-                          live.rainProbPct !== null ? `Rain ${live.rainProbPct}%` : null,
-                          live.windKmh !== null ? `${Math.round(live.windKmh)} km/h` : null,
-                        ]
-                          .filter(Boolean)
-                          .join(' · ')}
-                      </p>
                     )}
-
-                  <p className="mt-2.5 text-xs text-[#484848] leading-relaxed">
-                    {profile.decSummary}
-                  </p>
-
-                  {live && live.dailyOutlook.length > 0 && (
-                    <div className="mt-2.5">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setExpandedDest(isExpanded ? null : destId)
-                        }
-                        aria-expanded={isExpanded}
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-[#222222] underline underline-offset-4 hover:text-[#FF385C] py-1 cursor-pointer"
-                      >
-                        <span>
-                          {isExpanded ? 'Hide 5-day forecast' : '5-day forecast'}
-                        </span>
-                        {isExpanded ? (
-                          <ChevronUp className="w-3.5 h-3.5" aria-hidden="true" />
-                        ) : (
-                          <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
-                        )}
-                      </button>
-
-                      {isExpanded && (
-                        <ul className="mt-2 divide-y divide-[#EBEBEB] border-t border-b border-[#EBEBEB] text-xs">
-                          {live.dailyOutlook.map((day) => (
-                            <li
-                              key={day.dateLabel}
-                              className="py-1.5 flex items-center justify-between gap-2"
-                            >
-                              <span className="font-mono text-[#717171] tabular-nums shrink-0">
-                                {day.dateLabel}
-                              </span>
-                              <span className="text-[#484848] truncate">
-                                {day.conditionText}
-                              </span>
-                              <span className="font-mono text-[#222222] tabular-nums shrink-0">
-                                {formatTemp(day.lowC, unit)} / {formatTemp(day.highC, unit)}
-                              </span>
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-                    </div>
-                  )}
+                  </div>
                 </div>
 
-                <div className="mt-3.5 pt-3 border-t border-[#EBEBEB]">
-                  <p className="text-xs font-semibold text-[#222222] mb-2">
-                    Pack: {profile.packingHeadline}
-                  </p>
-                  <div className="space-y-1.5">
+                <p className="mt-1.5 text-xs text-[#555555] leading-relaxed">
+                  {profile.decSummary}
+                </p>
+
+                {live && live.dailyOutlook.length > 0 && (
+                  <div className="mt-2">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setExpandedDest(isExpanded ? null : destId)
+                      }
+                      aria-expanded={isExpanded}
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#181818] hover:text-[#FF385C] transition-colors py-0.5 cursor-pointer"
+                    >
+                      <span>
+                        {isExpanded ? 'Hide 5-day forecast' : '5-day forecast'}
+                      </span>
+                      {isExpanded ? (
+                        <ChevronUp className="w-3.5 h-3.5" aria-hidden="true" />
+                      ) : (
+                        <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
+                      )}
+                    </button>
+
+                    {isExpanded && (
+                      <ul className="mt-2 divide-y divide-black/[0.06] border-t border-black/[0.06] text-xs">
+                        {live.dailyOutlook.map((day) => (
+                          <li
+                            key={day.dateLabel}
+                            className="py-1.5 flex items-center justify-between gap-2 tabular-nums"
+                          >
+                            <span className="text-[#6A6A6A] shrink-0">
+                              {day.dateLabel}
+                            </span>
+                            <span className="text-[#484848] truncate">
+                              {day.conditionText}
+                            </span>
+                            <span className="font-semibold text-[#181818] shrink-0">
+                              {formatTemp(day.lowC, unit)} / {formatTemp(day.highC, unit)}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                )}
+
+                {showPacking && (
+                  <div className="mt-3 pt-3 border-t border-black/[0.06] space-y-1.5">
+                    <p className="text-[11px] font-semibold text-[#6A6A6A]">
+                      Pack: {profile.packingHeadline}
+                    </p>
                     {profile.packingItems.map((gear) => {
                       const alreadyAdded = existingLabels.has(
                         gear.label.trim().toLowerCase()
@@ -279,13 +257,13 @@ export function WeatherPackingSummary({
                           onClick={() =>
                             onAddChecklistItem(gear.category, gear.label, gear.detail)
                           }
-                          className={`w-full flex items-center justify-between gap-2 px-3 py-2 text-left text-xs rounded-lg border transition-colors min-h-[40px] ${
+                          className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 text-left text-xs rounded-lg border transition-[background-color,border-color,transform] duration-150 min-h-[36px] ${
                             alreadyAdded
-                              ? 'bg-[#EBF7EE] border-[#008A05]/25 text-[#008A05] cursor-default'
-                              : 'bg-[#F7F7F7]/70 border-[#EBEBEB] hover:border-[#222222] hover:bg-white text-[#222222] cursor-pointer'
+                              ? 'bg-[#EBF7EE] border-[#008A05]/20 text-[#008A05] cursor-default'
+                              : 'bg-white border-black/[0.1] hover:border-black/30 active:scale-[0.98] text-[#181818] cursor-pointer'
                           }`}
                         >
-                          <span className="truncate">{gear.label}</span>
+                          <span className="truncate font-medium">{gear.label}</span>
                           <span className="inline-flex items-center gap-1 font-semibold whitespace-nowrap shrink-0">
                             {alreadyAdded ? (
                               <>
@@ -303,7 +281,7 @@ export function WeatherPackingSummary({
                       );
                     })}
                   </div>
-                </div>
+                )}
               </div>
             );
           })}

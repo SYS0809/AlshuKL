@@ -73,12 +73,11 @@ export function PhotoCarousel({
         role="region"
         aria-roledescription="carousel"
         aria-label={`${title} photo gallery`}
-        className={`relative group overflow-hidden bg-[#F7F7F7] select-none ${
-          bordered ? 'border border-[#EBEBEB]' : ''
+        className={`relative group overflow-hidden bg-[#F4F4F4] select-none ring-1 ring-inset ring-black/[0.08] ${
+          bordered ? 'border border-black/[0.08]' : ''
         } ${roundedClass}`}
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Native Horizontal Touch-Swipe Snap Track */}
         <div
           ref={scrollerRef}
           onScroll={handleScroll}
@@ -87,7 +86,7 @@ export function PhotoCarousel({
           {safeImages.map((img, idx) => (
             <div
               key={`${img.src}-${idx}`}
-              className="relative w-full h-full shrink-0 snap-center cursor-zoom-in"
+              className="relative w-full h-full shrink-0 snap-center cursor-zoom-in overflow-hidden"
               onClick={() => {
                 setActiveIndex(idx);
                 setLightboxOpen(true);
@@ -97,25 +96,20 @@ export function PhotoCarousel({
                 src={img.src}
                 alt={img.alt}
                 fallbackTitle={title}
-                className={`w-full h-full object-cover ${img.objectPosition ?? 'object-center'}`}
-              />
-              {/* Top & Bottom Measured Contrast Scrims */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 top-0 h-12 bg-gradient-to-b from-black/45 to-transparent"
+                className={`w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.015] ${img.objectPosition ?? 'object-center'}`}
               />
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/75 via-black/30 to-transparent"
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/70 via-black/25 to-transparent"
               />
               <div
                 className={`pointer-events-none absolute inset-x-0 px-3 flex items-end justify-between gap-2 ${
-                  total > 1 ? 'bottom-6' : 'bottom-3'
+                  total > 1 ? 'bottom-6' : 'bottom-2.5'
                 }`}
               >
                 <p
-                  className={`text-white font-medium drop-shadow-xs truncate ${
-                    compact ? 'text-[11px]' : 'text-xs'
+                  className={`text-white/95 font-medium tracking-[-0.01em] drop-shadow-xs truncate ${
+                    compact ? 'text-[11.5px]' : 'text-xs'
                   }`}
                 >
                   {img.caption}
@@ -125,10 +119,10 @@ export function PhotoCarousel({
           ))}
         </div>
 
-        {/* Clean Unboxed Counter (multi-slide only) + Expand Trigger */}
-        <div className="absolute top-2 right-2.5 flex items-center gap-2 z-10">
+        {/* Frosted Counter (multi-slide only) + Tactile Expand Trigger */}
+        <div className="absolute top-2.5 right-2.5 flex items-center gap-1.5 z-10">
           {total > 1 && (
-            <span className="text-white/95 font-mono text-[11px] font-semibold tabular-nums drop-shadow-sm">
+            <span className="px-2 py-0.5 rounded-full bg-black/50 backdrop-blur-md text-white text-[11px] font-semibold tabular-nums">
               {activeIndex + 1} / {total}
             </span>
           )}
@@ -136,20 +130,20 @@ export function PhotoCarousel({
             type="button"
             onClick={() => setLightboxOpen(true)}
             aria-label={`Expand ${title} photo`}
-            className="w-7 h-7 rounded-full bg-white/90 hover:bg-white text-[#222222] flex items-center justify-center shadow-xs cursor-pointer transition-transform active:scale-95"
+            className="w-7 h-7 rounded-full bg-white/90 hover:bg-white text-[#181818] flex items-center justify-center shadow-[0_1px_4px_rgba(0,0,0,0.18)] cursor-pointer transition-[transform,background-color] duration-150 active:scale-90"
           >
             <Maximize2 className="w-3.5 h-3.5" aria-hidden="true" />
           </button>
         </div>
 
-        {/* Prev / Next Airbnb Arrows */}
+        {/* Prev / Next Controls */}
         {total > 1 && (
           <>
             <button
               type="button"
               onClick={() => scrollToSlide(activeIndex - 1)}
               aria-label={`Previous ${title} photo`}
-              className="absolute left-2 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-white/90 hover:bg-white text-[#222222] shadow-md flex items-center justify-center sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100 transition-opacity cursor-pointer active:scale-95"
+              className="absolute left-2.5 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-white/92 hover:bg-white text-[#181818] shadow-[0_2px_8px_rgba(0,0,0,0.16)] flex items-center justify-center sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100 transition-[opacity,transform,background-color] duration-150 cursor-pointer active:scale-90"
             >
               <ChevronLeft className="w-4 h-4" aria-hidden="true" />
             </button>
@@ -157,14 +151,14 @@ export function PhotoCarousel({
               type="button"
               onClick={() => scrollToSlide(activeIndex + 1)}
               aria-label={`Next ${title} photo`}
-              className="absolute right-2 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-white/90 hover:bg-white text-[#222222] shadow-md flex items-center justify-center sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100 transition-opacity cursor-pointer active:scale-95"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-white/92 hover:bg-white text-[#181818] shadow-[0_2px_8px_rgba(0,0,0,0.16)] flex items-center justify-center sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100 transition-[opacity,transform,background-color] duration-150 cursor-pointer active:scale-90"
             >
               <ChevronRight className="w-4 h-4" aria-hidden="true" />
             </button>
           </>
         )}
 
-        {/* Airbnb Pagination Dots */}
+        {/* Tactile Pagination Dots */}
         {total > 1 && (
           <div
             className="absolute bottom-2 inset-x-0 flex items-center justify-center gap-1.5 z-10"
@@ -181,10 +175,10 @@ export function PhotoCarousel({
                   aria-selected={active}
                   aria-label={`Show photo ${idx + 1} of ${total}`}
                   onClick={() => scrollToSlide(idx)}
-                  className={`rounded-full transition-all cursor-pointer ${
+                  className={`rounded-full transition-all duration-200 cursor-pointer ${
                     active
                       ? 'w-4 h-1.5 bg-white shadow-xs'
-                      : 'w-1.5 h-1.5 bg-white/60 hover:bg-white/90'
+                      : 'w-1.5 h-1.5 bg-white/55 hover:bg-white/90'
                   }`}
                 />
               );
@@ -199,7 +193,7 @@ export function PhotoCarousel({
           role="dialog"
           aria-modal="true"
           aria-label={`${title} photo viewer`}
-          className="fixed inset-0 z-50 bg-black/90 backdrop-blur-xs flex flex-col justify-between p-4 sm:p-6"
+          className="fixed inset-0 z-50 bg-black/92 backdrop-blur-sm flex flex-col justify-between p-4 sm:p-6"
           onClick={() => setLightboxOpen(false)}
         >
           <div
@@ -208,17 +202,19 @@ export function PhotoCarousel({
           >
             <div className="min-w-0">
               {total > 1 && (
-                <p className="text-xs font-mono text-white/75 tabular-nums">
+                <p className="text-xs font-medium text-white/70 tabular-nums">
                   {activeIndex + 1} / {total}
                 </p>
               )}
-              <h3 className="text-sm sm:text-base font-semibold truncate">{title}</h3>
+              <h3 className="text-sm sm:text-base font-semibold tracking-[-0.015em] truncate">
+                {title}
+              </h3>
             </div>
             <button
               type="button"
               onClick={() => setLightboxOpen(false)}
               aria-label="Close photo viewer"
-              className="w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer"
+              className="w-10 h-10 rounded-full bg-white/12 hover:bg-white/22 active:scale-90 text-white flex items-center justify-center transition-[background-color,transform] duration-150 cursor-pointer"
             >
               <X className="w-5 h-5" aria-hidden="true" />
             </button>
@@ -243,7 +239,7 @@ export function PhotoCarousel({
                     setActiveIndex((prev) => (prev - 1 + total) % total)
                   }
                   aria-label="Previous photo"
-                  className="absolute left-1 sm:left-4 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/90 hover:bg-white text-[#222222] flex items-center justify-center shadow-lg cursor-pointer"
+                  className="absolute left-1 sm:left-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/92 hover:bg-white active:scale-90 text-[#181818] flex items-center justify-center shadow-lg transition-[transform,background-color] duration-150 cursor-pointer"
                 >
                   <ChevronLeft className="w-5 h-5" aria-hidden="true" />
                 </button>
@@ -251,7 +247,7 @@ export function PhotoCarousel({
                   type="button"
                   onClick={() => setActiveIndex((prev) => (prev + 1) % total)}
                   aria-label="Next photo"
-                  className="absolute right-1 sm:right-4 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/90 hover:bg-white text-[#222222] flex items-center justify-center shadow-lg cursor-pointer"
+                  className="absolute right-1 sm:right-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/92 hover:bg-white active:scale-90 text-[#181818] flex items-center justify-center shadow-lg transition-[transform,background-color] duration-150 cursor-pointer"
                 >
                   <ChevronRight className="w-5 h-5" aria-hidden="true" />
                 </button>
@@ -274,10 +270,10 @@ export function PhotoCarousel({
                     type="button"
                     onClick={() => setActiveIndex(idx)}
                     aria-label={`Select photo ${idx + 1}`}
-                    className={`w-14 h-10 rounded-lg overflow-hidden border-2 shrink-0 cursor-pointer transition-all ${
+                    className={`w-14 h-10 rounded-lg overflow-hidden border-2 shrink-0 cursor-pointer transition-all duration-150 ${
                       idx === activeIndex
                         ? 'border-[#FF385C] scale-105'
-                        : 'border-white/25 opacity-65 hover:opacity-100'
+                        : 'border-white/25 opacity-60 hover:opacity-100'
                     }`}
                   >
                     <img

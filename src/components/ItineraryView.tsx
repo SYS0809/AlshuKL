@@ -196,25 +196,25 @@ export function ItineraryView({
       <div className="mb-6 space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
           <div>
-            <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#222222] tracking-tight">
+            <h2 className="text-xl sm:text-2xl font-bold text-[#181818] tracking-[-0.025em]">
               Itinerary
             </h2>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
-            {/* Single Unified Destination Filter */}
+          <div className="flex flex-wrap items-center gap-2">
+            {/* Segmented Destination Filter */}
             <div
               role="group"
               aria-label="Filter itinerary by destination"
-              className="grid grid-cols-4 sm:flex items-center gap-0.5 p-1 bg-[#F7F7F7] border border-[#EBEBEB] rounded-xl w-full sm:w-auto"
+              className="grid grid-cols-4 sm:flex items-center gap-0.5 p-1 bg-black/[0.045] rounded-xl w-full sm:w-auto"
             >
               <button
                 type="button"
                 onClick={() => onFilterChange('all')}
-                className={`px-2.5 sm:px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 min-h-[40px] cursor-pointer ${
+                className={`px-2.5 sm:px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-[background-color,color,box-shadow] duration-150 whitespace-nowrap shrink-0 min-h-[36px] cursor-pointer ${
                   destinationFilter === 'all'
-                    ? 'bg-white text-[#222222] shadow-xs'
-                    : 'text-[#717171] hover:text-[#222222]'
+                    ? 'bg-white text-[#181818] shadow-[0_1px_2px_rgba(0,0,0,0.08)]'
+                    : 'text-[#6A6A6A] hover:text-[#181818]'
                 }`}
               >
                 All (9D)
@@ -232,10 +232,10 @@ export function ItineraryView({
                     key={chapter.id}
                     type="button"
                     onClick={() => onFilterChange(chapter.id)}
-                    className={`px-2.5 sm:px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 min-h-[40px] cursor-pointer ${
+                    className={`px-2.5 sm:px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-[background-color,color,box-shadow] duration-150 whitespace-nowrap shrink-0 min-h-[36px] cursor-pointer ${
                       isSelected
-                        ? 'bg-white text-[#222222] shadow-xs'
-                        : 'text-[#717171] hover:text-[#222222]'
+                        ? 'bg-white text-[#181818] shadow-[0_1px_2px_rgba(0,0,0,0.08)]'
+                        : 'text-[#6A6A6A] hover:text-[#181818]'
                     }`}
                   >
                     {shortName}
@@ -248,15 +248,15 @@ export function ItineraryView({
             <div
               role="group"
               aria-label="Mobile view switch"
-              className="grid grid-cols-2 lg:hidden items-center gap-1 p-1 bg-[#F7F7F7] border border-[#EBEBEB] rounded-xl flex-1 sm:flex-initial"
+              className="grid grid-cols-2 lg:hidden items-center gap-0.5 p-1 bg-black/[0.045] rounded-xl flex-1 sm:flex-initial"
             >
               <button
                 type="button"
                 onClick={() => handleToggleMobilePane('list')}
-                className={`inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg min-h-[42px] cursor-pointer ${
+                className={`inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg min-h-[38px] transition-[background-color,color,box-shadow] duration-150 cursor-pointer ${
                   mobilePane === 'list'
-                    ? 'bg-[#222222] text-white'
-                    : 'text-[#717171]'
+                    ? 'bg-[#181818] text-white shadow-xs'
+                    : 'text-[#6A6A6A]'
                 }`}
               >
                 <List className="w-3.5 h-3.5" aria-hidden="true" />
@@ -265,10 +265,10 @@ export function ItineraryView({
               <button
                 type="button"
                 onClick={() => handleToggleMobilePane('map')}
-                className={`inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg min-h-[42px] cursor-pointer ${
+                className={`inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg min-h-[38px] transition-[background-color,color,box-shadow] duration-150 cursor-pointer ${
                   mobilePane === 'map'
-                    ? 'bg-[#222222] text-white'
-                    : 'text-[#717171]'
+                    ? 'bg-[#181818] text-white shadow-xs'
+                    : 'text-[#6A6A6A]'
                 }`}
               >
                 <MapIcon className="w-3.5 h-3.5" aria-hidden="true" />
@@ -283,7 +283,7 @@ export function ItineraryView({
                   allExpanded ? filteredDays.map((d) => d.dayNumber) : []
                 )
               }
-              className={`px-3.5 py-2 text-xs font-semibold text-[#222222] bg-white hover:bg-[#F7F7F7] border border-[#DDDDDD] rounded-lg transition-colors whitespace-nowrap shrink-0 min-h-[42px] cursor-pointer ${
+              className={`px-3.5 py-2 text-xs font-semibold text-[#181818] bg-white hover:bg-black/[0.03] border border-black/[0.12] hover:border-black/25 active:scale-[0.97] rounded-xl transition-[background-color,border-color,transform] duration-150 whitespace-nowrap shrink-0 min-h-[40px] cursor-pointer ${
                 mobilePane === 'map' ? 'hidden lg:inline-flex items-center' : 'inline-flex items-center'
               }`}
             >
@@ -377,12 +377,14 @@ export function ItineraryView({
                 onClick={() => {
                   if (!isActiveDay) onSelectDay(day.dayNumber);
                 }}
-                className={`scroll-mt-20 bg-white rounded-2xl border overflow-hidden transition-colors ${
-                  isActiveDay ? 'border-[#222222]/30' : 'border-[#EBEBEB]'
+                className={`scroll-mt-20 bg-white rounded-2xl border overflow-hidden transition-[border-color,box-shadow] duration-200 ${
+                  isActiveDay
+                    ? 'border-black/[0.18] shadow-[0_1px_2px_rgba(0,0,0,0.04),0_6px_20px_rgba(0,0,0,0.04)]'
+                    : 'border-black/[0.08] hover:border-black/[0.14]'
                 }`}
               >
                 {/* Day Header */}
-                <div className="px-4 sm:px-6 py-4 flex items-start justify-between gap-3 border-b border-[#EBEBEB]">
+                <div className="px-4 sm:px-6 py-4 flex items-start justify-between gap-3 border-b border-black/[0.06]">
                   <button
                     type="button"
                     onClick={(e) => {
@@ -393,7 +395,7 @@ export function ItineraryView({
                     aria-expanded={!isCollapsed}
                     className="flex items-start gap-3 text-left flex-1 min-w-0 cursor-pointer group focus-visible:outline-2 focus-visible:outline-[#FF385C] rounded-md min-h-[44px]"
                   >
-                    <span className="mt-0.5 w-7 h-7 rounded-full bg-[#F7F7F7] flex items-center justify-center shrink-0 text-[#222222] group-hover:bg-[#EBEBEB] transition-colors">
+                    <span className="mt-0.5 w-7 h-7 rounded-full bg-black/[0.04] flex items-center justify-center shrink-0 text-[#181818] group-hover:bg-black/[0.08] transition-colors duration-150">
                       {isCollapsed ? (
                         <ChevronRight className="w-4 h-4" aria-hidden="true" />
                       ) : (
@@ -402,24 +404,24 @@ export function ItineraryView({
                     </span>
 
                     <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#717171]">
+                      <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-[#6A6A6A] tabular-nums">
                         <span
-                          className={`font-mono font-semibold tabular-nums ${
-                            isActiveDay ? 'text-[#FF385C]' : 'text-[#222222]'
+                          className={`font-semibold ${
+                            isActiveDay ? 'text-[#FF385C]' : 'text-[#181818]'
                           }`}
                         >
                           Day {day.dayNumber} · {day.weekday}, {day.dateLabel}
                         </span>
-                        <span aria-hidden="true">·</span>
+                        <span aria-hidden="true" className="text-black/25">·</span>
                         <span>{day.destinationLabel}</span>
                       </div>
 
-                      <h3 className="mt-1 text-base sm:text-lg font-semibold text-[#222222] tracking-[-0.015em] leading-snug">
+                      <h3 className="mt-1 text-base sm:text-[17px] font-semibold text-[#181818] tracking-[-0.02em] leading-snug">
                         {day.title}
                       </h3>
 
                       {day.routeBadge && (
-                        <p className="mt-0.5 text-xs font-mono text-[#717171]">
+                        <p className="mt-0.5 text-xs text-[#6A6A6A] tabular-nums">
                           {day.routeBadge}
                         </p>
                       )}
@@ -427,7 +429,7 @@ export function ItineraryView({
                   </button>
 
                   <div className="flex flex-col items-end gap-1 shrink-0 pt-0.5">
-                    <span className="font-mono text-xs text-[#717171] tabular-nums whitespace-nowrap">
+                    <span className="text-xs font-medium text-[#6A6A6A] tabular-nums whitespace-nowrap">
                       {completedCount}/{day.slots.length} done
                     </span>
                     <a
@@ -435,7 +437,7 @@ export function ItineraryView({
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={(e) => e.stopPropagation()}
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#FF385C] hover:text-[#E31C5F] underline underline-offset-2 whitespace-nowrap py-1"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#FF385C] hover:text-[#E31C5F] underline underline-offset-2 whitespace-nowrap py-0.5"
                     >
                       <span>Route</span>
                       <ExternalLink className="w-3 h-3" aria-hidden="true" />
@@ -500,15 +502,15 @@ export function ItineraryView({
                             onMouseLeave={() => setHoveredSlotId(null)}
                             className="relative flex gap-3 sm:gap-4"
                           >
-                            {/* Left Numbered Pin + Dotted Connector */}
+                            {/* Left Numbered Pin + Hairline Connector */}
                             <div className="flex flex-col items-center shrink-0 pt-0.5">
                               <span
-                                className={`w-7 h-7 rounded-full text-xs font-mono font-bold flex items-center justify-center transition-colors ${
+                                className={`w-6 h-6 rounded-full text-[11px] font-semibold tabular-nums flex items-center justify-center transition-colors duration-150 ${
                                   isDone
                                     ? 'bg-[#008A05] text-white'
                                     : isHovered
                                     ? 'bg-[#FF385C] text-white'
-                                    : 'bg-[#222222] text-white'
+                                    : 'bg-[#181818] text-white'
                                 }`}
                               >
                                 {isDone ? (
@@ -520,7 +522,7 @@ export function ItineraryView({
                               {hasNext && (
                                 <span
                                   aria-hidden="true"
-                                  className="w-px flex-1 border-l border-dashed border-[#DDDDDD] my-2"
+                                  className="w-px flex-1 bg-black/[0.08] my-2"
                                 />
                               )}
                             </div>
@@ -529,17 +531,17 @@ export function ItineraryView({
                             <div className={`flex-1 min-w-0 ${hasNext ? 'pb-6' : 'pb-1'}`}>
                               <div className="flex items-start justify-between gap-3">
                                 <div className="min-w-0">
-                                  <p className="text-xs text-[#717171] font-mono tabular-nums">
+                                  <p className="text-xs font-medium text-[#6A6A6A] tabular-nums">
                                     {slot.timeOfDay} · {slot.suggestedTime}
                                     {slot.placeCategory
                                       ? ` · ${slot.placeCategory}`
                                       : ''}
                                   </p>
                                   <h4
-                                    className={`mt-1 text-sm sm:text-base font-semibold leading-snug ${
+                                    className={`mt-1 text-sm sm:text-[15.5px] font-semibold tracking-[-0.015em] leading-snug ${
                                       isDone
-                                        ? 'line-through text-[#717171]'
-                                        : 'text-[#222222]'
+                                        ? 'line-through text-[#6A6A6A]'
+                                        : 'text-[#181818]'
                                     }`}
                                   >
                                     {slot.title}
@@ -556,10 +558,10 @@ export function ItineraryView({
                                   aria-label={`Mark "${slot.title}" as ${
                                     isDone ? 'planned' : 'done'
                                   }`}
-                                  className={`inline-flex items-center justify-center gap-1 px-2.5 py-1.5 text-xs font-semibold rounded-lg border transition-colors whitespace-nowrap shrink-0 min-h-[36px] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#FF385C] ${
+                                  className={`inline-flex items-center justify-center gap-1 px-2.5 py-1.5 text-xs font-semibold rounded-lg border transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.95] whitespace-nowrap shrink-0 min-h-[34px] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#FF385C] ${
                                     isDone
-                                      ? 'bg-[#EBF7EE] border-[#008A05]/30 text-[#008A05]'
-                                      : 'bg-white border-[#DDDDDD] text-[#222222] hover:border-[#222222]'
+                                      ? 'bg-[#EBF7EE] border-[#008A05]/25 text-[#008A05]'
+                                      : 'bg-white border-black/[0.12] text-[#181818] hover:border-black/30 hover:bg-black/[0.02]'
                                   }`}
                                 >
                                   <Check className="w-3.5 h-3.5" aria-hidden="true" />

@@ -154,19 +154,19 @@ export function StaysTransitView({
       <div className="space-y-5">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
-            <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#222222] tracking-tight">
+            <h2 className="text-2xl sm:text-[28px] font-bold text-[#181818] tracking-[-0.028em]">
               Explore Stays &amp; Activities
             </h2>
-            <p className="mt-1 text-sm text-[#717171]">
-              Compare hotels, activities, flights, and transfers with live Agoda, Klook, and MakeMyTrip links.
+            <p className="mt-1 text-sm text-[#6A6A6A]">
+              Compare hotels, activities, flights, and transfers with direct Agoda, Klook, and MakeMyTrip links.
             </p>
           </div>
 
           <div className="md:text-right shrink-0">
-            <p className="text-xs text-[#717171]">Selected 8-Night Stays</p>
+            <p className="text-xs font-medium text-[#6A6A6A]">Selected 8-Night Stays</p>
             <p
               data-testid="stays-total-inr"
-              className="font-mono text-xl sm:text-2xl font-semibold text-[#222222] tabular-nums"
+              className="text-xl sm:text-2xl font-bold tracking-[-0.025em] text-[#181818] tabular-nums"
             >
               {formatINR(totalSelectedStays)}
             </p>
@@ -254,8 +254,10 @@ export function StaysTransitView({
                     return (
                       <div
                         key={stay.id}
-                        className={`bg-white rounded-2xl border overflow-hidden flex flex-col justify-between transition-shadow duration-200 hover:shadow-[0_6px_16px_rgba(0,0,0,0.06)] ${
-                          isSelected ? 'border-[#222222]' : 'border-[#EBEBEB]'
+                        className={`bg-white rounded-2xl border overflow-hidden flex flex-col justify-between transition-[box-shadow,border-color] duration-200 hover:shadow-[0_8px_24px_rgba(0,0,0,0.07)] ${
+                          isSelected
+                            ? 'border-[#181818] shadow-[0_2px_8px_rgba(0,0,0,0.06)]'
+                            : 'border-black/[0.08]'
                         }`}
                       >
                         <div>
@@ -351,14 +353,14 @@ export function StaysTransitView({
       {/* Activities & Attractions Grid */}
       {showExperiences && (
         <div
-          className={showStays ? 'pt-8 border-t border-[#EBEBEB]' : ''}
+          className={showStays ? 'pt-8 border-t border-black/[0.07]' : ''}
           aria-label="Activities and attractions"
         >
           <div className="flex items-baseline justify-between gap-2 mb-5">
-            <h3 className="font-display text-xl sm:text-2xl font-semibold text-[#222222]">
+            <h3 className="text-xl sm:text-2xl font-bold tracking-[-0.025em] text-[#181818]">
               Activities &amp; Attractions
             </h3>
-            <span className="font-mono text-xs text-[#717171] tabular-nums">
+            <span className="text-xs font-medium text-[#6A6A6A] tabular-nums">
               {experienceList.length} places
             </span>
           </div>
@@ -379,7 +381,7 @@ export function StaysTransitView({
               return (
                 <article
                   key={exp.id}
-                  className="bg-white rounded-2xl border border-[#EBEBEB] overflow-hidden flex flex-col justify-between transition-shadow duration-200 hover:shadow-[0_6px_16px_rgba(0,0,0,0.06)]"
+                  className="bg-white rounded-2xl border border-black/[0.08] overflow-hidden flex flex-col justify-between transition-[box-shadow,border-color] duration-200 hover:shadow-[0_8px_24px_rgba(0,0,0,0.07)] hover:border-black/[0.14]"
                 >
                   <div>
                     <PhotoCarousel
@@ -480,12 +482,12 @@ export function StaysTransitView({
 
       {/* Flights & Ground Transit Section */}
       {showTransit && (
-        <div className={showStays || showExperiences ? 'pt-8 border-t border-[#EBEBEB]' : ''}>
-          <h3 className="font-display text-xl sm:text-2xl font-semibold text-[#222222]">
+        <div className={showStays || showExperiences ? 'pt-8 border-t border-black/[0.07]' : ''}>
+          <h3 className="text-xl sm:text-2xl font-bold tracking-[-0.025em] text-[#181818]">
             Flights &amp; Transit
           </h3>
 
-          <div className="mt-5 divide-y divide-[#EBEBEB] bg-white border border-[#EBEBEB] rounded-2xl overflow-hidden">
+          <div className="mt-5 divide-y divide-black/[0.07] bg-white border border-black/[0.08] rounded-2xl overflow-hidden">
             {TRANSIT_ITEMS.map((item) => {
               const isFlight = item.id === 'flight-main';
               const isLgkTransfer = item.id === 'transit-lgk-airport';

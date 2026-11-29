@@ -1,9 +1,10 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Fraunces", Georgia, serif;
-  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --ease-out-quart: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @layer base {
@@ -11,7 +12,10 @@
     font-family: var(--font-sans);
     scroll-behavior: smooth;
     background-color: #ffffff;
-    color: #222222;
+    color: #181818;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
     -webkit-tap-highlight-color: transparent;
   }
 
@@ -25,10 +29,17 @@
 
   h1,
   h2,
+  h3,
   .font-display {
     font-family: var(--font-display);
+    text-wrap: balance;
   }
 
+  p {
+    text-wrap: pretty;
+  }
+
+  .font-mono,
   .tabular-nums {
     font-variant-numeric: tabular-nums;
   }
@@ -40,6 +51,52 @@
   .no-scrollbar {
     -ms-overflow-style: none;
     scrollbar-width: none;
+  }
+
+  /* Refined range input for Budget slider */
+  input[type="range"].range-crisp {
+    -webkit-appearance: none;
+    appearance: none;
+    background: transparent;
+  }
+
+  input[type="range"].range-crisp::-webkit-slider-runnable-track {
+    height: 6px;
+    border-radius: 9999px;
+    background: rgba(0, 0, 0, 0.08);
+  }
+
+  input[type="range"].range-crisp::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    margin-top: -7px;
+    border-radius: 9999px;
+    background: #181818;
+    border: 2px solid #ffffff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+    transition: transform 150ms var(--ease-out-quart), background-color 150ms ease;
+  }
+
+  input[type="range"].range-crisp::-webkit-slider-thumb:hover {
+    transform: scale(1.1);
+    background: #FF385C;
+  }
+
+  input[type="range"].range-crisp::-moz-range-track {
+    height: 6px;
+    border-radius: 9999px;
+    background: rgba(0, 0, 0, 0.08);
+  }
+
+  input[type="range"].range-crisp::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    border-radius: 9999px;
+    background: #181818;
+    border: 2px solid #ffffff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
   }
 }
 
@@ -63,6 +120,6 @@
   }
   body {
     background: #ffffff !important;
-    color: #222222 !important;
+    color: #181818 !important;
   }
 }
