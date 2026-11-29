@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { handleLocationPhotosRequest } from '../server/apiHandlers';
+import { handleLocationPhotosRequest } from '../server/apiHandlers.ts';
 
 export default async function handler(
   req: IncomingMessage,

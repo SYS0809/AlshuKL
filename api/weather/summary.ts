@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { handleWeatherSummaryRequest } from '../../server/apiHandlers';
+import { handleWeatherSummaryRequest } from '../../server/apiHandlers.ts';
 
 export default async function handler(
   _req: IncomingMessage,

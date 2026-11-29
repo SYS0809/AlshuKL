@@ -7,7 +7,7 @@ import {
   handleLocationPhotosRequest,
   handleMapsConfigRequest,
   handleWeatherSummaryRequest,
-} from './server/apiHandlers';
+} from './server/apiHandlers.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
