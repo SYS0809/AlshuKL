@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import {
   handleLocationPhotosRequest,
   handleMapsConfigRequest,
+  handleRoutePathRequest,
   handleWeatherSummaryRequest,
 } from './server/apiHandlers.ts';
 
@@ -22,6 +23,10 @@ async function startServer() {
 
   app.get('/api/location-photos', async (req, res) => {
     await handleLocationPhotosRequest(req, res);
+  });
+
+  app.get('/api/route-path', async (req, res) => {
+    await handleRoutePathRequest(req, res);
   });
 
   app.get('/api/weather/summary', async (_req, res) => {

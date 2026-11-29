@@ -18,6 +18,7 @@ import {
   Navigation,
 } from 'lucide-react';
 import { DESTINATION_CHAPTERS, STAYS } from '../data/tripData';
+import { useDayRoutePath } from '../hooks/useDayRoutePath';
 import { useMapsApiKey } from '../hooks/useMapsApiKey';
 import type { DestinationId, ItineraryDay, ScheduleSlot } from '../types/trip';
 import {
@@ -92,7 +93,7 @@ const MALAYSIA_TRUNK_ROUTE: LatLngCoord[] = [
 function RoutePolyline({
   path,
   strokeColor,
-  strokeWeight = 3,
+  strokeWeight = 4,
   dashed = false,
 }: {
   path: LatLngCoord[];
@@ -106,31 +107,75 @@ function RoutePolyline({
   useEffect(() => {
     if (!map || !mapsLib || path.length < 2) return;
 
-    const line = new mapsLib.Polyline({
-      path,
-      geodesic: true,
-      strokeColor,
-      strokeOpacity: dashed ? 0 : 0.88,
-      strokeWeight,
-      icons: dashed
-        ? [
-            {
-              icon: {
-                path: 'M 0,-1 0,1',
-                strokeOpacity: 0.9,
-                strokeColor,
-                scale: 3,
-              },
-              offset: '0',
-              repeat: '14px',
+    if (dashed) {
+      const dashedLine = new mapsLib.Polyline({
+        path,
+        geodesic: true,
+        strokeColor,
+        strokeOpacity: 0,
+        strokeWeight,
+        icons: [
+          {
+            icon: {
+              path: 'M 0,-1 0,1',
+              strokeOpacity: 0.9,
+              strokeColor,
+              scale: 3,
             },
-          ]
-        : undefined,
+            offset: '0',
+            repeat: '14px',
+          },
+        ],
+      });
+
+      dashedLine.setMap(map);
+      return () => {
+        dashedLine.setMap(null);
+      };
+    }
+
+    const haloLine = new mapsLib.Polyline({
+      path,
+      geodesic: false,
+      strokeColor: '#FFFFFF',
+      strokeOpacity: 0.92,
+      strokeWeight: strokeWeight + 3.5,
+      zIndex: 1,
+      clickable: false,
     });
 
-    line.setMap(map);
+    const routeLine = new mapsLib.Polyline({
+      path,
+      geodesic: false,
+      strokeColor,
+      strokeOpacity: 0.95,
+      strokeWeight,
+      zIndex: 2,
+      clickable: false,
+      icons:
+        path.length > 3
+          ? [
+              {
+                icon: {
+                  path: 'M 0,-1.8 1.5,1.4 0,0.65 -1.5,1.4 Z',
+                  strokeColor: '#FFFFFF',
+                  strokeWeight: 1,
+                  fillColor: '#FFFFFF',
+                  fillOpacity: 0.95,
+                  scale: 2.3,
+                },
+                offset: '55px',
+                repeat: '115px',
+              },
+            ]
+          : undefined,
+    });
+
+    haloLine.setMap(map);
+    routeLine.setMap(map);
     return () => {
-      line.setMap(null);
+      routeLine.setMap(null);
+      haloLine.setMap(null);
     };
   }, [map, mapsLib, path, strokeColor, strokeWeight, dashed]);
 
@@ -276,7 +321,7 @@ function InteractiveGoogleMapCanvas({
     setSelectedInfo(null);
   }, [activeDay.dayNumber, zoomMode]);
 
-  const dayPolylinePath = useMemo(() => {
+  const dayStopCoords = useMemo(() => {
     return activeDay.slots
       .filter(
         (s): s is ScheduleSlot & { mapCoord: NonNullable<ScheduleSlot['mapCoord']> } =>
@@ -284,6 +329,8 @@ function InteractiveGoogleMapCanvas({
       )
       .map((s) => ({ lat: s.mapCoord.lat, lng: s.mapCoord.lng }));
   }, [activeDay]);
+
+  const dayPolylinePath = useDayRoutePath(dayStopCoords);
 
   if (
     loadingStatus === APILoadingStatus.AUTH_FAILURE ||

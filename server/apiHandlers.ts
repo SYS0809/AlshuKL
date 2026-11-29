@@ -1,4 +1,10 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
+import {
+  buildRouteCoordsParam,
+  parseOsrmRouteResponse,
+  parseRouteCoordsParam,
+  type RoutePathPayload,
+} from '../src/utils/routePath.ts';
 
 const GMP_ATTRIBUTION_ID = 'gmp_mcp_codeassist_v1_aistudio';
 
@@ -42,6 +48,13 @@ const nonGmpCache = new Map<
 >();
 const NON_GMP_CACHE_TTL_MS = 15 * 60 * 1000;
 const NON_GMP_CACHE_MAX_ENTRIES = 120;
+
+const routePathCache = new Map<
+  string,
+  { expiresAt: number; payload: RoutePathPayload }
+>();
+const ROUTE_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+const ROUTE_CACHE_MAX_ENTRIES = 64;
 
 export function getConfiguredMapsApiKey(): string {
   const raw =
@@ -784,5 +797,82 @@ export async function handleWeatherSummaryRequest(
     const message =
       err instanceof Error ? err.message : 'Unexpected weather lookup failure.';
     sendJson(res, 502, { error: message });
+  }
+}
+
+export async function handleRoutePathRequest(
+  req: IncomingMessage,
+  res: ServerResponse
+): Promise<void> {
+  const searchParams = getSearchParams(req);
+  const rawCoords = (searchParams.get('coords') ?? '').trim();
+  const stops = parseRouteCoordsParam(rawCoords);
+
+  if (stops.length < 2) {
+    sendJson(res, 400, {
+      error: 'Provide 2 to 10 valid lng,lat pairs separated by semicolons.',
+    });
+    return;
+  }
+
+  const normalizedKey = buildRouteCoordsParam(stops);
+  const cached = routePathCache.get(normalizedKey);
+  if (cached && Date.now() < cached.expiresAt) {
+    sendJson(
+      res,
+      200,
+      cached.payload,
+      'public, max-age=86400, s-maxage=86400, stale-while-revalidate=604800'
+    );
+    return;
+  }
+
+  const fallbackPayload: RoutePathPayload = {
+    path: stops,
+    distanceMeters: 0,
+    durationSeconds: 0,
+    snappedDistances: [],
+    source: 'fallback',
+  };
+
+  try {
+    const osrmUrl = `https://router.project-osrm.org/route/v1/driving/${normalizedKey}?overview=full&geometries=geojson`;
+    const osrmRes = await fetch(osrmUrl, {
+      headers: {
+        Accept: 'application/json',
+        'User-Agent': 'AlshuKL-MalaysiaTripPlanner/1.0',
+      },
+      signal: AbortSignal.timeout(6000),
+    });
+
+    if (!osrmRes.ok) {
+      sendJson(res, 200, fallbackPayload, 'no-store');
+      return;
+    }
+
+    const json = await osrmRes.json().catch(() => null);
+    const parsed = parseOsrmRouteResponse(json, stops);
+    if (!parsed) {
+      sendJson(res, 200, fallbackPayload, 'no-store');
+      return;
+    }
+
+    if (routePathCache.size >= ROUTE_CACHE_MAX_ENTRIES) {
+      const firstKey = routePathCache.keys().next().value;
+      if (firstKey) routePathCache.delete(firstKey);
+    }
+    routePathCache.set(normalizedKey, {
+      expiresAt: Date.now() + ROUTE_CACHE_TTL_MS,
+      payload: parsed,
+    });
+
+    sendJson(
+      res,
+      200,
+      parsed,
+      'public, max-age=86400, s-maxage=86400, stale-while-revalidate=604800'
+    );
+  } catch {
+    sendJson(res, 200, fallbackPayload, 'no-store');
   }
 }
