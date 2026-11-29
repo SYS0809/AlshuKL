@@ -21,7 +21,7 @@ import {
   ITINERARY_DAYS,
   STAYS,
 } from '../data/tripData';
-import { getSlotGallery } from '../data/galleries';
+import { getSlotPhotoSpec } from '../data/galleries';
 import type {
   CustomActivity,
   DestinationId,
@@ -41,7 +41,7 @@ import {
   isStayCheckInSlot,
 } from '../utils/bookingLinks';
 import { formatINR, getExperienceCoupleCost } from '../utils/budget';
-import { PhotoCarousel } from './PhotoCarousel';
+import { ActivityCarousel } from './ActivityCarousel';
 import { WanderlogRouteMap } from './WanderlogRouteMap';
 
 interface ItineraryViewProps {
@@ -569,21 +569,22 @@ export function ItineraryView({
                                 </button>
                               </div>
 
-                              {/* Location-Matched Photo Gallery */}
+                              {/* Dynamic Embla Location Photo Carousel */}
                               {(() => {
-                                const slotImages = getSlotGallery(
+                                const photoSpec = getSlotPhotoSpec(
                                   slot,
                                   day.destination
                                 );
-                                if (slotImages.length === 0) return null;
+                                if (!photoSpec) return null;
                                 return (
                                   <div className="mt-3">
-                                    <PhotoCarousel
-                                      images={slotImages}
+                                    <ActivityCarousel
+                                      spec={photoSpec}
                                       title={slot.placeName ?? slot.title}
                                       heightClass="h-44 sm:h-52"
                                       roundedClass="rounded-xl"
                                       compact
+                                      maxPhotos={4}
                                     />
                                   </div>
                                 );
@@ -694,8 +695,24 @@ export function ItineraryView({
                               <h4 className="mt-0.5 text-sm sm:text-base font-semibold text-[#222222]">
                                 {act.title}
                               </h4>
+                              <div className="mt-2.5">
+                                <ActivityCarousel
+                                  spec={{
+                                    contextId: `slot:custom-${act.id}`,
+                                    query: `${act.title} ${day.destinationLabel} Malaysia`,
+                                    lat: day.mapCenter.lat,
+                                    lng: day.mapCenter.lng,
+                                    fallbackImages: [],
+                                  }}
+                                  title={act.title}
+                                  heightClass="h-40 sm:h-44"
+                                  roundedClass="rounded-xl"
+                                  compact
+                                  maxPhotos={4}
+                                />
+                              </div>
                               {act.note && (
-                                <p className="mt-1 text-xs sm:text-sm text-[#484848]">
+                                <p className="mt-1.5 text-xs sm:text-sm text-[#484848]">
                                   {act.note}
                                 </p>
                               )}

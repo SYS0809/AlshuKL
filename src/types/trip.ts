@@ -18,6 +18,9 @@ export interface GalleryImage {
   alt: string;
   caption: string;
   objectPosition?: string;
+  source?: 'google_places' | 'unsplash' | 'wikimedia' | 'curated';
+  attributionName?: string;
+  attributionUrl?: string;
 }
 
 export interface ScheduleSlot {

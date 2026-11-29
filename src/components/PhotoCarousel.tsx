@@ -1,15 +1,23 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import useEmblaCarousel from 'embla-carousel-react';
 import { ChevronLeft, ChevronRight, Maximize2, X } from 'lucide-react';
 import type { GalleryImage } from '../types/trip';
+import { deduplicateGalleryImages } from '../hooks/useLocationPhotos';
 import { ResilientImage } from './ResilientImage';
 
-interface PhotoCarouselProps {
+export interface PhotoCarouselProps {
   images: GalleryImage[];
   title: string;
   heightClass?: string;
   roundedClass?: string;
   compact?: boolean;
   bordered?: boolean;
+  isLoading?: boolean;
+}
+
+function isSafeHttpUrl(url?: string): boolean {
+  if (!url) return false;
+  return url.startsWith('https://') || url.startsWith('http://');
 }
 
 export function PhotoCarousel({
@@ -19,59 +27,110 @@ export function PhotoCarousel({
   roundedClass = 'rounded-xl',
   compact = false,
   bordered = false,
+  isLoading = false,
 }: PhotoCarouselProps) {
-  const scrollerRef = useRef<HTMLDivElement | null>(null);
+  // Defensive per-activity deduplication so no carousel can ever render duplicate photos
+  const safeImages = useMemo(
+    () => deduplicateGalleryImages(images, undefined, 8),
+    [images]
+  );
+  const total = safeImages.length;
+
+  const [emblaRef, emblaApi] = useEmblaCarousel({
+    loop: total > 1,
+    align: 'start',
+    skipSnaps: false,
+    dragFree: false,
+  });
+
   const [activeIndex, setActiveIndex] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
 
-  const safeImages = images.length > 0 ? images : [];
-  const total = safeImages.length;
-  const firstSrc = safeImages[0]?.src ?? '';
+  const onSelect = useCallback(() => {
+    if (!emblaApi) return;
+    setActiveIndex(emblaApi.selectedScrollSnap());
+  }, [emblaApi]);
 
   useEffect(() => {
+    if (!emblaApi) return;
+    onSelect();
+    emblaApi.on('select', onSelect);
+    emblaApi.on('reInit', onSelect);
+    return () => {
+      emblaApi.off('select', onSelect);
+      emblaApi.off('reInit', onSelect);
+    };
+  }, [emblaApi, onSelect]);
+
+  // Re-initialize Embla cleanly whenever the resolved image list changes
+  const slidesSignature = safeImages.map((img) => img.src).join('|');
+  useEffect(() => {
+    if (!emblaApi) return;
+    emblaApi.reInit();
+    emblaApi.scrollTo(0, true);
     setActiveIndex(0);
-    if (scrollerRef.current) {
-      scrollerRef.current.scrollTo({ left: 0, behavior: 'auto' });
-    }
-  }, [firstSrc, total]);
+  }, [emblaApi, slidesSignature]);
 
   useEffect(() => {
     if (!lightboxOpen) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setLightboxOpen(false);
       if (e.key === 'ArrowRight') {
-        setActiveIndex((prev) => (prev + 1) % Math.max(1, total));
+        setActiveIndex((prev) => {
+          const next = (prev + 1) % Math.max(1, total);
+          emblaApi?.scrollTo(next);
+          return next;
+        });
       }
       if (e.key === 'ArrowLeft') {
-        setActiveIndex((prev) => (prev - 1 + Math.max(1, total)) % Math.max(1, total));
+        setActiveIndex((prev) => {
+          const next = (prev - 1 + Math.max(1, total)) % Math.max(1, total);
+          emblaApi?.scrollTo(next);
+          return next;
+        });
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [lightboxOpen, total]);
+  }, [lightboxOpen, total, emblaApi]);
+
+  if (isLoading && total === 0) {
+    return (
+      <div
+        aria-label={`Loading ${title} photos`}
+        className={`relative overflow-hidden bg-[#F2F2F2] ring-1 ring-inset ring-black/[0.06] ${
+          bordered ? 'border border-black/[0.08]' : ''
+        } ${roundedClass} ${heightClass}`}
+      >
+        <div className="w-full h-full animate-pulse bg-gradient-to-r from-[#EFEFEF] via-[#F8F8F8] to-[#EFEFEF]" />
+        <span className="sr-only">Loading location photos for {title}</span>
+      </div>
+    );
+  }
 
   if (total === 0) return null;
 
-  function scrollToSlide(index: number) {
+  const scrollPrev = () => {
+    if (emblaApi) {
+      emblaApi.scrollPrev();
+    } else {
+      setActiveIndex((prev) => (prev - 1 + total) % total);
+    }
+  };
+
+  const scrollNext = () => {
+    if (emblaApi) {
+      emblaApi.scrollNext();
+    } else {
+      setActiveIndex((prev) => (prev + 1) % total);
+    }
+  };
+
+  const scrollToSlide = (index: number) => {
     const clamped = ((index % total) + total) % total;
     setActiveIndex(clamped);
-    const el = scrollerRef.current;
-    if (el) {
-      el.scrollTo({
-        left: el.clientWidth * clamped,
-        behavior: 'smooth',
-      });
-    }
-  }
-
-  function handleScroll() {
-    const el = scrollerRef.current;
-    if (!el || el.clientWidth === 0) return;
-    const next = Math.round(el.scrollLeft / el.clientWidth);
-    if (next !== activeIndex && next >= 0 && next < total) {
-      setActiveIndex(next);
-    }
-  }
+    emblaApi?.scrollTo(clamped);
+  };
 
   const currentImage = safeImages[activeIndex] ?? safeImages[0];
 
@@ -86,45 +145,49 @@ export function PhotoCarousel({
         } ${roundedClass}`}
         onClick={(e) => e.stopPropagation()}
       >
-        <div
-          ref={scrollerRef}
-          onScroll={handleScroll}
-          className={`flex overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar ${heightClass}`}
-        >
-          {safeImages.map((img, idx) => (
-            <div
-              key={`${img.src}-${idx}`}
-              className="relative w-full h-full shrink-0 snap-center cursor-zoom-in overflow-hidden"
-              onClick={() => {
-                setActiveIndex(idx);
-                setLightboxOpen(true);
-              }}
-            >
-              <ResilientImage
-                src={img.src}
-                alt={img.alt}
-                fallbackTitle={title}
-                className={`w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.015] ${img.objectPosition ?? 'object-center'}`}
-              />
+        {/* Embla Carousel Viewport */}
+        <div ref={emblaRef} className={`overflow-hidden ${heightClass}`}>
+          <div className="flex h-full touch-pan-y">
+            {safeImages.map((img, idx) => (
               <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/70 via-black/25 to-transparent"
-              />
-              <div
-                className={`pointer-events-none absolute inset-x-0 px-3 flex items-end justify-between gap-2 ${
-                  total > 1 ? 'bottom-6' : 'bottom-2.5'
-                }`}
+                key={`${img.src}-${idx}`}
+                className="relative flex-[0_0_100%] min-w-0 h-full cursor-zoom-in overflow-hidden"
+                onClick={() => {
+                  setActiveIndex(idx);
+                  setLightboxOpen(true);
+                }}
               >
-                <p
-                  className={`text-white/95 font-medium tracking-[-0.01em] drop-shadow-xs truncate ${
-                    compact ? 'text-[11.5px]' : 'text-xs'
+                <ResilientImage
+                  src={img.src}
+                  alt={img.alt}
+                  fallbackTitle={title}
+                  className={`w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.015] ${img.objectPosition ?? 'object-center'}`}
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/72 via-black/28 to-transparent"
+                />
+                <div
+                  className={`pointer-events-none absolute inset-x-0 px-3 flex items-end justify-between gap-2 ${
+                    total > 1 ? 'bottom-6' : 'bottom-2.5'
                   }`}
                 >
-                  {img.caption}
-                </p>
+                  <p
+                    className={`text-white/95 font-medium tracking-[-0.01em] drop-shadow-xs truncate ${
+                      compact ? 'text-[11.5px]' : 'text-xs'
+                    }`}
+                  >
+                    {img.caption}
+                  </p>
+                  {img.attributionName && (
+                    <span className="shrink-0 text-[10px] text-white/75 truncate max-w-[42%]">
+                      {img.attributionName}
+                    </span>
+                  )}
+                </div>
               </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
 
         {/* Frosted Counter (multi-slide only) + Tactile Expand Trigger */}
@@ -149,7 +212,7 @@ export function PhotoCarousel({
           <>
             <button
               type="button"
-              onClick={() => scrollToSlide(activeIndex - 1)}
+              onClick={scrollPrev}
               aria-label={`Previous ${title} photo`}
               className="absolute left-2.5 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-white/92 hover:bg-white text-[#181818] shadow-[0_2px_8px_rgba(0,0,0,0.16)] flex items-center justify-center sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100 transition-[opacity,transform,background-color] duration-150 cursor-pointer active:scale-90"
             >
@@ -157,7 +220,7 @@ export function PhotoCarousel({
             </button>
             <button
               type="button"
-              onClick={() => scrollToSlide(activeIndex + 1)}
+              onClick={scrollNext}
               aria-label={`Next ${title} photo`}
               className="absolute right-2.5 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-white/92 hover:bg-white text-[#181818] shadow-[0_2px_8px_rgba(0,0,0,0.16)] flex items-center justify-center sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100 transition-[opacity,transform,background-color] duration-150 cursor-pointer active:scale-90"
             >
@@ -177,7 +240,7 @@ export function PhotoCarousel({
               const active = idx === activeIndex;
               return (
                 <button
-                  key={`${img.caption}-${idx}`}
+                  key={`${img.src}-dot-${idx}`}
                   type="button"
                   role="tab"
                   aria-selected={active}
@@ -243,9 +306,7 @@ export function PhotoCarousel({
               <>
                 <button
                   type="button"
-                  onClick={() =>
-                    setActiveIndex((prev) => (prev - 1 + total) % total)
-                  }
+                  onClick={() => scrollToSlide(activeIndex - 1)}
                   aria-label="Previous photo"
                   className="absolute left-1 sm:left-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/92 hover:bg-white active:scale-90 text-[#181818] flex items-center justify-center shadow-lg transition-[transform,background-color] duration-150 cursor-pointer"
                 >
@@ -253,7 +314,7 @@ export function PhotoCarousel({
                 </button>
                 <button
                   type="button"
-                  onClick={() => setActiveIndex((prev) => (prev + 1) % total)}
+                  onClick={() => scrollToSlide(activeIndex + 1)}
                   aria-label="Next photo"
                   className="absolute right-1 sm:right-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/92 hover:bg-white active:scale-90 text-[#181818] flex items-center justify-center shadow-lg transition-[transform,background-color] duration-150 cursor-pointer"
                 >
@@ -264,11 +325,28 @@ export function PhotoCarousel({
           </div>
 
           <div
-            className="flex flex-col items-center gap-3 pb-[env(safe-area-inset-bottom)]"
+            className="flex flex-col items-center gap-2.5 pb-[env(safe-area-inset-bottom)]"
             onClick={(e) => e.stopPropagation()}
           >
             <p className="text-xs sm:text-sm text-white/90 text-center max-w-2xl">
               {currentImage.caption}
+              {currentImage.attributionName && (
+                <span className="text-white/60">
+                  {' · '}
+                  {isSafeHttpUrl(currentImage.attributionUrl) ? (
+                    <a
+                      href={currentImage.attributionUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="underline hover:text-white"
+                    >
+                      {currentImage.attributionName}
+                    </a>
+                  ) : (
+                    currentImage.attributionName
+                  )}
+                </span>
+              )}
             </p>
             {total > 1 && (
               <div className="flex items-center gap-2 overflow-x-auto max-w-full py-1">
@@ -276,7 +354,7 @@ export function PhotoCarousel({
                   <button
                     key={`thumb-${img.src}-${idx}`}
                     type="button"
-                    onClick={() => setActiveIndex(idx)}
+                    onClick={() => scrollToSlide(idx)}
                     aria-label={`Select photo ${idx + 1}`}
                     className={`w-14 h-10 rounded-lg overflow-hidden border-2 shrink-0 cursor-pointer transition-all duration-150 ${
                       idx === activeIndex

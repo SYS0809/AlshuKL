@@ -12,8 +12,8 @@ import {
 } from 'lucide-react';
 import { EXPERIENCES, ITINERARY_DAYS, STAYS, TRANSIT_ITEMS } from '../data/tripData';
 import {
-  getExperienceGallery,
-  getStayGallery,
+  getExperiencePhotoSpec,
+  getStayPhotoSpec,
   getTransitGallery,
 } from '../data/galleries';
 import type { DestinationId, TripState } from '../types/trip';
@@ -26,6 +26,7 @@ import {
   buildMakeMyTripFlightUrl,
 } from '../utils/bookingLinks';
 import { formatINR, getExperienceCoupleCost } from '../utils/budget';
+import { ActivityCarousel } from './ActivityCarousel';
 import { PhotoCarousel } from './PhotoCarousel';
 
 interface StaysTransitViewProps {
@@ -261,11 +262,12 @@ export function StaysTransitView({
                         }`}
                       >
                         <div>
-                          <PhotoCarousel
-                            images={getStayGallery(stay)}
+                          <ActivityCarousel
+                            spec={getStayPhotoSpec(stay)}
                             title={stay.name}
                             heightClass="h-52 sm:h-56"
                             roundedClass="rounded-none"
+                            maxPhotos={4}
                           />
 
                           <div className="p-4 sm:p-5">
@@ -384,12 +386,13 @@ export function StaysTransitView({
                   className="bg-white rounded-2xl border border-black/[0.08] overflow-hidden flex flex-col justify-between transition-[box-shadow,border-color] duration-200 hover:shadow-[0_8px_24px_rgba(0,0,0,0.07)] hover:border-black/[0.14]"
                 >
                   <div>
-                    <PhotoCarousel
-                      images={getExperienceGallery(exp)}
+                    <ActivityCarousel
+                      spec={getExperiencePhotoSpec(exp)}
                       title={exp.name}
                       heightClass="h-48"
                       roundedClass="rounded-none"
                       compact
+                      maxPhotos={4}
                     />
 
                     <div className="p-4 sm:p-5">
