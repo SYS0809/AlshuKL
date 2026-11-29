@@ -27,6 +27,9 @@ export function BackgroundMusicPlayer() {
       window.removeEventListener('pointerdown', handleFirstInteraction, true);
       window.removeEventListener('keydown', handleFirstInteraction, true);
       window.removeEventListener('touchstart', handleFirstInteraction, true);
+      window.removeEventListener('touchend', handleFirstInteraction, true);
+      window.removeEventListener('wheel', handleFirstInteraction, true);
+      window.removeEventListener('scroll', handleFirstInteraction, true);
     };
 
     const tryAutoStart = async () => {
@@ -53,6 +56,15 @@ export function BackgroundMusicPlayer() {
     window.addEventListener('pointerdown', handleFirstInteraction, true);
     window.addEventListener('keydown', handleFirstInteraction, true);
     window.addEventListener('touchstart', handleFirstInteraction, true);
+    window.addEventListener('touchend', handleFirstInteraction, true);
+    window.addEventListener('wheel', handleFirstInteraction, {
+      capture: true,
+      passive: true,
+    });
+    window.addEventListener('scroll', handleFirstInteraction, {
+      capture: true,
+      passive: true,
+    });
 
     void tryAutoStart();
 
