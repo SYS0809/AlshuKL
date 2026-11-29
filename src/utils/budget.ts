@@ -11,6 +11,52 @@ import type {
   TripState,
 } from '../types/trip';
 
+export type HomeCurrencyCode = 'INR' | 'USD' | 'SGD' | 'EUR' | 'GBP';
+
+export interface HomeCurrencyOption {
+  code: HomeCurrencyCode;
+  label: string;
+  symbol: string;
+  locale: string;
+  perMyr: number;
+}
+
+// Indicative hardcoded exchange rates relative to 1 MYR
+export const HOME_CURRENCY_OPTIONS: HomeCurrencyOption[] = [
+  { code: 'INR', label: 'Indian Rupee', symbol: 'Rs.', locale: 'en-IN', perMyr: 19.5 },
+  { code: 'USD', label: 'US Dollar', symbol: '$', locale: 'en-US', perMyr: 0.23 },
+  { code: 'SGD', label: 'Singapore Dollar', symbol: 'S$', locale: 'en-SG', perMyr: 0.3 },
+  { code: 'EUR', label: 'Euro', symbol: '€', locale: 'en-IE', perMyr: 0.21 },
+  { code: 'GBP', label: 'British Pound', symbol: '£', locale: 'en-GB', perMyr: 0.18 },
+];
+
+export function getHomeCurrencyOption(code: HomeCurrencyCode): HomeCurrencyOption {
+  return (
+    HOME_CURRENCY_OPTIONS.find((item) => item.code === code) ??
+    HOME_CURRENCY_OPTIONS[0]
+  );
+}
+
+export function convertFromInr(
+  inrAmount: number,
+  target: 'MYR' | HomeCurrencyCode
+): number {
+  const myrAmount = inrAmount * MYR_PER_INR;
+  if (target === 'MYR') return myrAmount;
+  if (target === 'INR') return inrAmount;
+  return myrAmount * getHomeCurrencyOption(target).perMyr;
+}
+
+export function convertBetweenMyrAndHome(
+  amount: number,
+  direction: 'myr_to_home' | 'home_to_myr',
+  homeCode: HomeCurrencyCode
+): number {
+  if (!Number.isFinite(amount) || amount <= 0) return 0;
+  const rate = getHomeCurrencyOption(homeCode).perMyr;
+  return direction === 'myr_to_home' ? amount * rate : amount / rate;
+}
+
 export function formatINR(amount: number): string {
   const rounded = Math.round(amount);
   const formatted = new Intl.NumberFormat('en-IN', {
@@ -25,6 +71,36 @@ export function formatMYR(inrAmount: number): string {
     maximumFractionDigits: 0,
   }).format(myr);
   return `RM ${formatted}`;
+}
+
+export function formatCurrencyValue(
+  amount: number,
+  currency: 'MYR' | HomeCurrencyCode,
+  decimals = 0
+): string {
+  if (currency === 'MYR') {
+    const formatted = new Intl.NumberFormat('en-US', {
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals,
+    }).format(decimals === 0 ? Math.round(amount) : amount);
+    return `RM ${formatted}`;
+  }
+
+  const opt = getHomeCurrencyOption(currency);
+  const formatted = new Intl.NumberFormat(opt.locale, {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  }).format(decimals === 0 ? Math.round(amount) : amount);
+  return opt.symbol === 'Rs.' ? `Rs. ${formatted}` : `${opt.symbol}${formatted}`;
+}
+
+export function formatBudgetAmount(
+  inrAmount: number,
+  currency: 'MYR' | HomeCurrencyCode
+): string {
+  if (currency === 'INR') return formatINR(inrAmount);
+  if (currency === 'MYR') return formatMYR(inrAmount);
+  return formatCurrencyValue(convertFromInr(inrAmount, currency), currency, 0);
 }
 
 export function getExperienceCoupleCost(exp: ExperienceOption): number {

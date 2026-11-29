@@ -1,6 +1,14 @@
+import { ArrowLeftRight } from 'lucide-react';
 import { useState } from 'react';
 import type { BudgetSummary, TripState } from '../types/trip';
-import { formatINR, formatMYR } from '../utils/budget';
+import {
+  HOME_CURRENCY_OPTIONS,
+  convertBetweenMyrAndHome,
+  formatBudgetAmount,
+  formatCurrencyValue,
+  getHomeCurrencyOption,
+  type HomeCurrencyCode,
+} from '../utils/budget';
 
 interface BudgetViewProps {
   state: TripState;
@@ -9,6 +17,8 @@ interface BudgetViewProps {
   onResetDefaults: () => void;
 }
 
+const QUICK_AMOUNTS = [20, 50, 100, 500];
+
 export function BudgetView({
   state,
   budget,
@@ -16,12 +26,35 @@ export function BudgetView({
   onResetDefaults,
 }: BudgetViewProps) {
   const [viewMode, setViewMode] = useState<'couple' | 'per_person'>('couple');
-  const [showMyr, setShowMyr] = useState(true);
+  const [homeCurrency, setHomeCurrency] = useState<HomeCurrencyCode>('INR');
+  const [displayCurrency, setDisplayCurrency] = useState<'home' | 'MYR'>('home');
+  const [converterDirection, setConverterDirection] = useState<
+    'myr_to_home' | 'home_to_myr'
+  >('myr_to_home');
+  const [converterInput, setConverterInput] = useState<string>('100');
 
-  const displayedTotal =
+  const activeCurrency: 'MYR' | HomeCurrencyCode =
+    displayCurrency === 'MYR' ? 'MYR' : homeCurrency;
+  const secondaryCurrency: 'MYR' | HomeCurrencyCode =
+    displayCurrency === 'MYR' ? homeCurrency : 'MYR';
+
+  const homeOption = getHomeCurrencyOption(homeCurrency);
+
+  const displayedTotalInr =
     viewMode === 'couple'
       ? budget.grandTotalCoupleInr
       : budget.grandTotalPerPersonInr;
+
+  const parsedAmount = Number(converterInput);
+  const convertedResult = convertBetweenMyrAndHome(
+    Number.isFinite(parsedAmount) ? parsedAmount : 0,
+    converterDirection,
+    homeCurrency
+  );
+  const converterFromCurrency: 'MYR' | HomeCurrencyCode =
+    converterDirection === 'myr_to_home' ? 'MYR' : homeCurrency;
+  const converterToCurrency: 'MYR' | HomeCurrencyCode =
+    converterDirection === 'myr_to_home' ? homeCurrency : 'MYR';
 
   const segments = [
     {
@@ -97,14 +130,36 @@ export function BudgetView({
             </button>
           </div>
 
-          <button
-            type="button"
-            onClick={() => setShowMyr((v) => !v)}
-            aria-pressed={showMyr}
-            className="w-full sm:w-auto px-3.5 py-2 text-xs sm:text-sm font-semibold text-[#181818] hover:bg-black/[0.03] bg-white border border-black/[0.12] hover:border-black/25 active:scale-[0.97] rounded-xl transition-[background-color,border-color,transform] duration-150 whitespace-nowrap shrink-0 min-h-[42px] cursor-pointer"
+          <div
+            role="group"
+            aria-label="Primary display currency"
+            className="grid grid-cols-2 sm:flex items-center gap-0.5 p-1 bg-black/[0.045] rounded-xl w-full sm:w-auto"
           >
-            {showMyr ? 'Hide MYR Ref' : 'Show MYR Ref'}
-          </button>
+            <button
+              type="button"
+              onClick={() => setDisplayCurrency('home')}
+              aria-pressed={displayCurrency === 'home'}
+              className={`px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-[background-color,color,box-shadow] duration-150 whitespace-nowrap shrink-0 min-h-[40px] cursor-pointer ${
+                displayCurrency === 'home'
+                  ? 'bg-white text-[#181818] shadow-[0_1px_2px_rgba(0,0,0,0.08)]'
+                  : 'text-[#6A6A6A] hover:text-[#181818]'
+              }`}
+            >
+              {homeCurrency}
+            </button>
+            <button
+              type="button"
+              onClick={() => setDisplayCurrency('MYR')}
+              aria-pressed={displayCurrency === 'MYR'}
+              className={`px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-[background-color,color,box-shadow] duration-150 whitespace-nowrap shrink-0 min-h-[40px] cursor-pointer ${
+                displayCurrency === 'MYR'
+                  ? 'bg-white text-[#181818] shadow-[0_1px_2px_rgba(0,0,0,0.08)]'
+                  : 'text-[#6A6A6A] hover:text-[#181818]'
+              }`}
+            >
+              MYR
+            </button>
+          </div>
         </div>
       </div>
 
@@ -121,16 +176,14 @@ export function BudgetView({
               data-testid="budget-grand-total"
               className="mt-1 text-3xl sm:text-4xl font-bold tracking-[-0.03em] text-[#181818] tabular-nums"
             >
-              {formatINR(displayedTotal)}
+              {formatBudgetAmount(displayedTotalInr, activeCurrency)}
             </p>
-            {showMyr && (
-              <p className="mt-1 text-sm text-[#FF385C] font-semibold tabular-nums">
-                Approx. {formatMYR(displayedTotal)}{' '}
-                <span className="font-normal text-[#6A6A6A]">
-                  at 1 MYR ≈ Rs. 19.50
-                </span>
-              </p>
-            )}
+            <p className="mt-1 text-sm text-[#FF385C] font-semibold tabular-nums">
+              Approx. {formatBudgetAmount(displayedTotalInr, secondaryCurrency)}{' '}
+              <span className="font-normal text-[#6A6A6A]">
+                at 1 MYR = {formatCurrencyValue(homeOption.perMyr, homeCurrency, homeOption.perMyr >= 10 ? 2 : 2)}
+              </span>
+            </p>
           </div>
 
           {/* Refined Daily Food & Local Transport Slider */}
@@ -143,7 +196,7 @@ export function BudgetView({
                 Daily Dining &amp; Grab (Couple)
               </label>
               <span className="font-semibold text-[#181818] tabular-nums">
-                {formatINR(state.dailyFoodAndGrabCoupleInr)} / day
+                {formatBudgetAmount(state.dailyFoodAndGrabCoupleInr, activeCurrency)} / day
               </span>
             </div>
             <input
@@ -157,9 +210,9 @@ export function BudgetView({
               className="range-crisp w-full h-9 cursor-pointer"
             />
             <div className="flex justify-between text-[11px] font-medium text-[#6A6A6A] tabular-nums">
-              <span>Rs. 2,000</span>
-              <span>Rs. 4,500</span>
-              <span>Rs. 10,000</span>
+              <span>{formatBudgetAmount(2000, activeCurrency)}</span>
+              <span>{formatBudgetAmount(4500, activeCurrency)}</span>
+              <span>{formatBudgetAmount(10000, activeCurrency)}</span>
             </div>
           </div>
         </div>
@@ -178,7 +231,7 @@ export function BudgetView({
                   key={seg.label}
                   style={{ width: `${pct}%` }}
                   className={`${seg.colorClass} h-full first:rounded-l-full last:rounded-r-full transition-all duration-300`}
-                  title={`${seg.label}: ${formatINR(seg.amount)} (${Math.round(pct)}%)`}
+                  title={`${seg.label}: ${formatBudgetAmount(seg.amount, activeCurrency)} (${Math.round(pct)}%)`}
                 />
               );
             })}
@@ -200,12 +253,115 @@ export function BudgetView({
                     <span className="tabular-nums text-[#181818]/60">{pct}%</span>
                   </p>
                   <p className="mt-0.5 text-sm sm:text-base font-semibold tracking-[-0.015em] text-[#181818] tabular-nums">
-                    {formatINR(value)}
+                    {formatBudgetAmount(value, activeCurrency)}
                   </p>
                 </div>
               );
             })}
           </div>
+        </div>
+      </div>
+
+      {/* Quick MYR ↔ Home Currency Conversion Widget */}
+      <div
+        aria-label="Currency conversion widget"
+        className="bg-white border border-black/[0.08] rounded-2xl p-5 sm:p-6"
+      >
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-black/[0.07]">
+          <div>
+            <h3 className="text-sm font-semibold text-[#181818]">
+              Currency Converter
+            </h3>
+            <p className="text-xs text-[#6A6A6A] mt-0.5">
+              Fixed reference rate: 1 MYR ={' '}
+              {formatCurrencyValue(homeOption.perMyr, homeCurrency, 2)} ({homeOption.label})
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <label htmlFor="home-currency-select" className="text-xs font-medium text-[#6A6A6A]">
+              Home Currency
+            </label>
+            <select
+              id="home-currency-select"
+              value={homeCurrency}
+              onChange={(e) => setHomeCurrency(e.target.value as HomeCurrencyCode)}
+              className="px-3 py-1.5 text-xs font-semibold text-[#181818] bg-[#F7F7F7] border border-black/[0.1] rounded-lg focus-visible:outline-2 focus-visible:outline-[#FF385C] cursor-pointer"
+            >
+              {HOME_CURRENCY_OPTIONS.map((opt) => (
+                <option key={opt.code} value={opt.code}>
+                  {opt.code} ({opt.symbol})
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        <div className="mt-4 grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] items-end gap-3 sm:gap-4">
+          <div>
+            <label
+              htmlFor="currency-amount-input"
+              className="block text-xs font-semibold text-[#484848] mb-1.5"
+            >
+              Amount ({converterFromCurrency})
+            </label>
+            <input
+              id="currency-amount-input"
+              type="number"
+              min={0}
+              step="any"
+              value={converterInput}
+              onChange={(e) => setConverterInput(e.target.value)}
+              placeholder="Enter amount"
+              className="w-full px-3.5 py-2.5 text-sm font-semibold text-[#181818] tabular-nums bg-white border border-black/[0.14] rounded-xl focus-visible:outline-2 focus-visible:outline-[#FF385C]"
+            />
+          </div>
+
+          <button
+            type="button"
+            onClick={() =>
+              setConverterDirection((prev) =>
+                prev === 'myr_to_home' ? 'home_to_myr' : 'myr_to_home'
+              )
+            }
+            aria-label="Swap conversion direction"
+            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 text-xs font-semibold text-[#181818] bg-[#F7F7F7] hover:bg-[#EFEFEF] border border-black/[0.1] rounded-xl min-h-[42px] cursor-pointer transition-colors"
+          >
+            <ArrowLeftRight className="w-4 h-4" aria-hidden="true" />
+            <span>Swap</span>
+          </button>
+
+          <div>
+            <p className="text-xs font-semibold text-[#484848] mb-1.5">
+              Converted ({converterToCurrency})
+            </p>
+            <div
+              data-testid="currency-converted-output"
+              className="w-full px-3.5 py-2.5 text-sm font-bold text-[#FF385C] tabular-nums bg-[#FAFAFA] border border-black/[0.08] rounded-xl min-h-[42px] flex items-center"
+            >
+              {formatCurrencyValue(
+                convertedResult,
+                converterToCurrency,
+                converterToCurrency === 'INR' ? 0 : 2
+              )}
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <span className="text-[11px] font-medium text-[#6A6A6A]">Quick fill:</span>
+          {QUICK_AMOUNTS.map((amt) => (
+            <button
+              key={amt}
+              type="button"
+              onClick={() => setConverterInput(String(amt))}
+              className="px-2.5 py-1 text-xs font-semibold text-[#222222] bg-[#F7F7F7] hover:bg-[#EBEBEB] border border-black/[0.07] rounded-lg tabular-nums cursor-pointer transition-colors"
+            >
+              {converterFromCurrency === 'MYR'
+                ? `RM ${amt}`
+                : formatCurrencyValue(amt, homeCurrency, 0)}
+            </button>
+          ))}
         </div>
       </div>
 
@@ -232,13 +388,13 @@ export function BudgetView({
                 <th className="py-3 px-3 sm:px-4">Item</th>
                 <th className="py-3 px-4 hidden md:table-cell">Calculation</th>
                 <th className="py-3 px-3.5 sm:px-6 text-right">
-                  {viewMode === 'couple' ? 'Couple (INR)' : 'Per Pax (INR)'}
+                  {viewMode === 'couple'
+                    ? `Couple (${activeCurrency})`
+                    : `Per Pax (${activeCurrency})`}
                 </th>
-                {showMyr && (
-                  <th className="py-3 px-4 sm:px-6 text-right hidden sm:table-cell">
-                    Approx. MYR
-                  </th>
-                )}
+                <th className="py-3 px-4 sm:px-6 text-right hidden sm:table-cell">
+                  Approx. {secondaryCurrency}
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-black/[0.06] text-sm">
@@ -263,13 +419,11 @@ export function BudgetView({
                       {row.detail}
                     </td>
                     <td className="py-3.5 px-3.5 sm:px-6 text-right font-semibold text-[#181818] tabular-nums whitespace-nowrap">
-                      {formatINR(inrVal)}
+                      {formatBudgetAmount(inrVal, activeCurrency)}
                     </td>
-                    {showMyr && (
-                      <td className="py-3.5 px-4 sm:px-6 text-right text-xs text-[#6A6A6A] tabular-nums whitespace-nowrap hidden sm:table-cell">
-                        {formatMYR(inrVal)}
-                      </td>
-                    )}
+                    <td className="py-3.5 px-4 sm:px-6 text-right text-xs text-[#6A6A6A] tabular-nums whitespace-nowrap hidden sm:table-cell">
+                      {formatBudgetAmount(inrVal, secondaryCurrency)}
+                    </td>
                   </tr>
                 );
               })}
@@ -288,13 +442,11 @@ export function BudgetView({
                     : 'Half share of total estimated couple cost'}
                 </td>
                 <td className="py-4 px-3.5 sm:px-6 text-right text-base font-bold text-[#FF385C] tabular-nums whitespace-nowrap">
-                  {formatINR(displayedTotal)}
+                  {formatBudgetAmount(displayedTotalInr, activeCurrency)}
                 </td>
-                {showMyr && (
-                  <td className="py-4 px-4 sm:px-6 text-right text-xs font-semibold text-[#181818] tabular-nums whitespace-nowrap hidden sm:table-cell">
-                    {formatMYR(displayedTotal)}
-                  </td>
-                )}
+                <td className="py-4 px-4 sm:px-6 text-right text-xs font-semibold text-[#181818] tabular-nums whitespace-nowrap hidden sm:table-cell">
+                  {formatBudgetAmount(displayedTotalInr, secondaryCurrency)}
+                </td>
               </tr>
             </tfoot>
           </table>

@@ -5,6 +5,8 @@ import {
   buildExportSummary,
   calculateBudgetBreakdown,
   calculateReadiness,
+  convertBetweenMyrAndHome,
+  formatBudgetAmount,
   formatINR,
   formatMYR,
 } from './budget';
@@ -92,4 +94,12 @@ test('formatINR and formatMYR format values cleanly', () => {
   assert.equal(formatINR(40675), 'Rs. 40,675');
   assert.equal(formatINR(225840), 'Rs. 2,25,840');
   assert.equal(formatMYR(19500), 'RM 1,000');
+});
+
+test('converts between MYR and home currencies accurately', () => {
+  assert.equal(convertBetweenMyrAndHome(100, 'myr_to_home', 'INR'), 1950);
+  assert.equal(convertBetweenMyrAndHome(1950, 'home_to_myr', 'INR'), 100);
+  assert.equal(convertBetweenMyrAndHome(100, 'myr_to_home', 'USD'), 23);
+  assert.equal(formatBudgetAmount(19500, 'MYR'), 'RM 1,000');
+  assert.equal(formatBudgetAmount(19500, 'INR'), 'Rs. 19,500');
 });
