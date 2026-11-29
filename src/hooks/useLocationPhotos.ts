@@ -199,12 +199,67 @@ async function fetchWikimediaClientFallback(
   }
 }
 
+const NON_GMP_SESSION_PREFIX = 'alshukl_photos_v1:';
+const NON_GMP_SESSION_TTL_MS = 30 * 60 * 1000;
+
+function readNonGmpSessionCache(contextId: string): GalleryImage[] | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = window.sessionStorage.getItem(`${NON_GMP_SESSION_PREFIX}${contextId}`);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as {
+      expiresAt?: number;
+      images?: GalleryImage[];
+    };
+    if (!parsed?.expiresAt || Date.now() > parsed.expiresAt || !Array.isArray(parsed.images)) {
+      window.sessionStorage.removeItem(`${NON_GMP_SESSION_PREFIX}${contextId}`);
+      return null;
+    }
+    // Defensive check: never read back google_places entries
+    if (parsed.images.some((img) => img?.source === 'google_places')) {
+      window.sessionStorage.removeItem(`${NON_GMP_SESSION_PREFIX}${contextId}`);
+      return null;
+    }
+    return parsed.images;
+  } catch {
+    return null;
+  }
+}
+
+function writeNonGmpSessionCache(contextId: string, images: GalleryImage[]): void {
+  if (typeof window === 'undefined') return;
+  // Never store Google Places photos in browser storage (Google Maps Platform ToS §3.2.3(b))
+  if (images.some((img) => img.source === 'google_places')) return;
+  try {
+    window.sessionStorage.setItem(
+      `${NON_GMP_SESSION_PREFIX}${contextId}`,
+      JSON.stringify({
+        expiresAt: Date.now() + NON_GMP_SESSION_TTL_MS,
+        images,
+      })
+    );
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
 async function fetchPhotosForSpec(
   spec: LocationPhotoSpec,
   targetCount: number
 ): Promise<GalleryImage[]> {
   const cached = resolvedCache.get(spec.contextId);
   if (cached) return cached;
+
+  const sessionCached = readNonGmpSessionCache(spec.contextId);
+  if (sessionCached && sessionCached.length > 0) {
+    const latestExcluded = getOtherClaimedUrls(spec.contextId);
+    const deduped = deduplicateGalleryImages(sessionCached, latestExcluded, targetCount);
+    if (deduped.length > 0) {
+      claimUrlsForContext(spec.contextId, deduped);
+      resolvedCache.set(spec.contextId, deduped);
+      return deduped;
+    }
+  }
 
   const existingPromise = inFlightRequests.get(spec.contextId);
   if (existingPromise) return existingPromise;
@@ -280,6 +335,7 @@ async function fetchPhotosForSpec(
 
     claimUrlsForContext(spec.contextId, mergedUnique);
     resolvedCache.set(spec.contextId, mergedUnique);
+    writeNonGmpSessionCache(spec.contextId, mergedUnique);
     return mergedUnique;
   }).finally(() => {
     inFlightRequests.delete(spec.contextId);

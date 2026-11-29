@@ -22,6 +22,46 @@ export interface MalaysiaWeatherState {
   refresh: () => void;
 }
 
+const WEATHER_CACHE_KEY = 'alshukl_weather_cache_v1';
+const WEATHER_CACHE_TTL_MS = 15 * 60 * 1000;
+
+interface CachedWeatherPayload {
+  fetchedAt: string;
+  data: Partial<Record<DestinationId, LiveDestinationWeather>>;
+  expiresAt: number;
+}
+
+function readWeatherCache(): CachedWeatherPayload | null {
+  try {
+    const raw = window.sessionStorage.getItem(WEATHER_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as CachedWeatherPayload;
+    if (!parsed || typeof parsed.expiresAt !== 'number' || Date.now() > parsed.expiresAt) {
+      window.sessionStorage.removeItem(WEATHER_CACHE_KEY);
+      return null;
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+function writeWeatherCache(
+  fetchedAt: string,
+  data: Partial<Record<DestinationId, LiveDestinationWeather>>
+): void {
+  try {
+    const payload: CachedWeatherPayload = {
+      fetchedAt,
+      data,
+      expiresAt: Date.now() + WEATHER_CACHE_TTL_MS,
+    };
+    window.sessionStorage.setItem(WEATHER_CACHE_KEY, JSON.stringify(payload));
+  } catch {
+    // Ignore storage quota / private mode errors
+  }
+}
+
 function triggerQuotaBanner() {
   window.dispatchEvent(new CustomEvent('gmp-quota-exceeded'));
 }
@@ -32,7 +72,18 @@ export function useMalaysiaWeather(): MalaysiaWeatherState {
   const [fetchedAt, setFetchedAt] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const loadWeather = useCallback(async () => {
+  const loadWeather = useCallback(async (forceRefresh = false) => {
+    if (!forceRefresh) {
+      const cached = readWeatherCache();
+      if (cached && Object.keys(cached.data).length > 0) {
+        setData(cached.data);
+        setFetchedAt(cached.fetchedAt);
+        setErrorMessage(null);
+        setStatus('live');
+        return;
+      }
+    }
+
     setStatus('loading');
     setErrorMessage(null);
 
@@ -42,11 +93,16 @@ export function useMalaysiaWeather(): MalaysiaWeatherState {
         headers: { Accept: 'application/json' },
       });
 
+      const contentType = res.headers.get('content-type') || '';
+      const isJsonResponse = contentType.includes('application/json');
+
       let payload: Record<string, unknown> | null = null;
-      try {
-        payload = (await res.json()) as Record<string, unknown>;
-      } catch {
-        payload = null;
+      if (isJsonResponse) {
+        try {
+          payload = (await res.json()) as Record<string, unknown>;
+        } catch {
+          payload = null;
+        }
       }
 
       if (isQuotaErrorResponse(res.status, payload)) {
@@ -70,20 +126,22 @@ export function useMalaysiaWeather(): MalaysiaWeatherState {
         });
 
         if (Object.keys(parsed).length > 0) {
-          setData(parsed);
-          setFetchedAt(
+          const ts =
             typeof payload.fetchedAt === 'string'
               ? payload.fetchedAt
-              : new Date().toISOString()
-          );
+              : new Date().toISOString();
+          writeWeatherCache(ts, parsed);
+          setData(parsed);
+          setFetchedAt(ts);
           setStatus('live');
           return;
         }
       }
 
-      // Fallback: if server key wasn't injected but VITE_GOOGLE_MAPS_API_KEY is available client-side
+      // Only run browser-side Weather API fallback when /api/weather/summary endpoint is missing/static
+      const serverAlreadyTried = isJsonResponse && payload && payload.missingApiKey !== true;
       const clientKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY as string | undefined;
-      if (clientKey && clientKey !== 'MY_GOOGLE_MAPS_API_KEY') {
+      if (!serverAlreadyTried && clientKey && clientKey !== 'MY_GOOGLE_MAPS_API_KEY') {
         const parsedClient: Partial<Record<DestinationId, LiveDestinationWeather>> = {};
         let clientQuotaHit = false;
 
@@ -146,8 +204,10 @@ export function useMalaysiaWeather(): MalaysiaWeatherState {
         }
 
         if (Object.keys(parsedClient).length > 0) {
+          const ts = new Date().toISOString();
+          writeWeatherCache(ts, parsedClient);
           setData(parsedClient);
-          setFetchedAt(new Date().toISOString());
+          setFetchedAt(ts);
           setStatus('live');
           return;
         }
@@ -166,7 +226,7 @@ export function useMalaysiaWeather(): MalaysiaWeatherState {
   }, []);
 
   useEffect(() => {
-    void loadWeather();
+    void loadWeather(false);
   }, [loadWeather]);
 
   return {
@@ -175,7 +235,7 @@ export function useMalaysiaWeather(): MalaysiaWeatherState {
     fetchedAt,
     errorMessage,
     refresh: () => {
-      void loadWeather();
+      void loadWeather(true);
     },
   };
 }

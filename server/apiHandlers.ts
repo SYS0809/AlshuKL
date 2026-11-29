@@ -31,6 +31,8 @@ const NON_SCENIC_FILENAME_RE =
   /map|logo|flag|icon|diagram|coat|plan|chart|route|locator|blank|sign|ticket|poster|menu|stamp|seal|badge|emblem|banner|screenshot|wheelchair|ramp|telephone|toilet|restroom|parking|elevator|escalator|construction|kiosk|counter|receipt|invoice|brochure|leaflet|timetable|schedule|bus_stop|car_park|exit_sign/i;
 
 let placesQuotaCooldownUntil = 0;
+let weatherQuotaCooldownUntil = 0;
+const QUOTA_COOLDOWN_MS = 15 * 60 * 1000;
 
 // Short-lived in-memory cache ONLY for Unsplash & Wikimedia Commons results
 // (NEVER caches Google Maps Places photo resource names per Google Maps Platform ToS §3.2.3(b))
@@ -147,10 +149,12 @@ async function fetchGooglePlacesPhotos(
     return { photos: [], quotaExceeded: false };
   }
 
+  const safeLimit = Math.max(1, Math.min(2, limit));
+
   try {
     const body: Record<string, unknown> = {
       textQuery: query,
-      pageSize: 3,
+      pageSize: 1,
       languageCode: 'en',
       regionCode: 'MY',
     };
@@ -208,7 +212,7 @@ async function fetchGooglePlacesPhotos(
       errMessage.toLowerCase().includes('quota');
 
     if (isQuota) {
-      placesQuotaCooldownUntil = Date.now() + 5 * 60 * 1000;
+      placesQuotaCooldownUntil = Date.now() + QUOTA_COOLDOWN_MS;
       return { photos: [], quotaExceeded: true };
     }
 
@@ -247,7 +251,7 @@ async function fetchGooglePlacesPhotos(
     const resolved: LocationPhotoResult[] = [];
     const seen = new Set<string>(excludeKeys);
 
-    const slice = candidates.slice(0, Math.min(candidates.length, limit + 4));
+    const slice = candidates.slice(0, Math.min(candidates.length, safeLimit));
     const mediaResults = await Promise.all(
       slice.map(async (cand) => {
         const mediaUrl = `https://places.googleapis.com/v1/${cand.name}/media?maxWidthPx=1000&skipHttpRedirect=true`;
@@ -260,7 +264,7 @@ async function fetchGooglePlacesPhotos(
         });
         if (!mRes.ok) {
           if (mRes.status === 429 || mRes.status === 403) {
-            placesQuotaCooldownUntil = Date.now() + 5 * 60 * 1000;
+            placesQuotaCooldownUntil = Date.now() + QUOTA_COOLDOWN_MS;
           }
           return null;
         }
@@ -274,7 +278,7 @@ async function fetchGooglePlacesPhotos(
     );
 
     for (const item of mediaResults) {
-      if (!item || resolved.length >= limit) continue;
+      if (!item || resolved.length >= safeLimit) continue;
       const key = normalizeDedupKey(item.safeUri);
       if (seen.has(key)) continue;
       seen.add(key);
@@ -599,23 +603,9 @@ export async function handleLocationPhotosRequest(
     }
   };
 
-  const placesRes = await fetchGooglePlacesPhotos(
-    rawQuery,
-    limit,
-    seen,
-    validCoords ? latNum : undefined,
-    validCoords ? lngNum : undefined
-  );
-  addUnique(placesRes.photos);
-
-  if (collected.length < limit) {
-    const unsplashMain = await fetchUnsplashPhotos(
-      rawQuery,
-      limit - collected.length,
-      seen
-    );
-    addUnique(unsplashMain);
-  }
+  // 1. Prioritize free, cacheable Unsplash & Wikimedia sources first so Google Places stays well under 30/day
+  const unsplashMain = await fetchUnsplashPhotos(rawQuery, limit, seen);
+  addUnique(unsplashMain);
 
   if (collected.length < limit) {
     const wikiMain = await fetchWikimediaLocationPhotos(
@@ -644,11 +634,36 @@ export async function handleLocationPhotosRequest(
     }
   }
 
-  sendJson(res, 200, {
-    query: rawQuery,
-    photos: collected,
-    placesQuotaExceeded: placesRes.quotaExceeded,
-  });
+  // 2. Only call Google Places API when free sources returned fewer than requested photos (max 2 photo calls)
+  let placesQuotaExceeded = false;
+  if (collected.length < limit) {
+    const placesRes = await fetchGooglePlacesPhotos(
+      rawQuery,
+      Math.min(2, limit - collected.length),
+      seen,
+      validCoords ? latNum : undefined,
+      validCoords ? lngNum : undefined
+    );
+    placesQuotaExceeded = placesRes.quotaExceeded;
+    addUnique(placesRes.photos);
+  }
+
+  // Never edge-cache responses that contain Google Places photos (per Google Maps Platform ToS §3.2.3(b))
+  const hasGooglePlaces = collected.some((p) => p.source === 'google_places');
+  const cacheHeader = hasGooglePlaces
+    ? 'no-store'
+    : 'public, max-age=900, s-maxage=900, stale-while-revalidate=1800';
+
+  sendJson(
+    res,
+    200,
+    {
+      query: rawQuery,
+      photos: collected,
+      placesQuotaExceeded,
+    },
+    cacheHeader
+  );
 }
 
 export async function handleWeatherSummaryRequest(
@@ -659,6 +674,15 @@ export async function handleWeatherSummaryRequest(
     sendJson(res, 503, {
       error: 'Google Maps Platform API key is not configured on the server.',
       missingApiKey: true,
+    });
+    return;
+  }
+
+  if (Date.now() < weatherQuotaCooldownUntil) {
+    sendJson(res, 429, {
+      error: 'Google Maps Platform Weather API quota exceeded.',
+      status: 'RESOURCE_EXHAUSTED',
+      quotaExceeded: true,
     });
     return;
   }
@@ -702,6 +726,7 @@ export async function handleWeatherSummaryRequest(
       (r) => r.currentRes.quotaExceeded || r.dailyRes.quotaExceeded
     );
     if (quotaHit) {
+      weatherQuotaCooldownUntil = Date.now() + QUOTA_COOLDOWN_MS;
       sendJson(res, 429, {
         error: 'Google Maps Platform Weather API quota exceeded.',
         status: 'RESOURCE_EXHAUSTED',
@@ -753,7 +778,7 @@ export async function handleWeatherSummaryRequest(
         source: 'Google Maps Platform Weather API',
         destinations,
       },
-      'public, max-age=300'
+      'public, max-age=900, s-maxage=900, stale-while-revalidate=1800'
     );
   } catch (err) {
     const message =
