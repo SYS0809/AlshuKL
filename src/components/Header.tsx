@@ -1,4 +1,5 @@
 import { ClipboardList, Luggage, Search, Wallet } from 'lucide-react';
+import { BackgroundMusicPlayer } from './BackgroundMusicPlayer';
 import type { ActiveTab } from '../types/trip';
 
 interface HeaderProps {
@@ -75,7 +76,8 @@ export function Header({ activeTab, onSelectTab, onOpenExport }: HeaderProps) {
             })}
           </nav>
 
-          <div className="flex items-center shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
+            <BackgroundMusicPlayer />
             <button
               type="button"
               onClick={onOpenExport}
