@@ -6,7 +6,11 @@ interface MapsKeyState {
 }
 
 export function useMapsApiKey(): MapsKeyState {
-  const envKey = (import.meta.env.VITE_GOOGLE_MAPS_API_KEY as string | undefined)?.trim();
+  const rawEnvKey = (
+    import.meta.env.VITE_GOOGLE_MAPS_API_KEY as string | undefined
+  )?.trim();
+  const envKey =
+    rawEnvKey && rawEnvKey !== 'MY_GOOGLE_MAPS_API_KEY' ? rawEnvKey : undefined;
 
   const [state, setState] = useState<MapsKeyState>(() =>
     envKey

@@ -101,6 +101,104 @@ function runQueued<T>(task: () => Promise<T>): Promise<T> {
   });
 }
 
+const NON_SCENIC_FILENAME_RE =
+  /map|logo|flag|icon|diagram|coat|plan|chart|route|locator|blank|sign|ticket|poster|menu|stamp|seal|badge|emblem|banner|screenshot|wheelchair|ramp|telephone|toilet|restroom|parking|elevator|escalator|construction|kiosk|counter|receipt|invoice|brochure|leaflet|timetable|schedule|bus_stop|car_park|exit_sign/i;
+
+function cleanWikimediaTitle(fileTitle: string, fallback: string): string {
+  const cleaned = fileTitle
+    .replace(/^File:/i, '')
+    .replace(/\.[a-z0-9]+$/i, '')
+    .replace(/[_]+/g, ' ')
+    .replace(/\s*\(\d{4,}\)\s*/g, ' ')
+    .replace(/\s+\d{6,}\s*$/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (!cleaned || cleaned.length < 4) return fallback;
+  return cleaned.length > 72 ? `${cleaned.slice(0, 69).trim()}...` : cleaned;
+}
+
+async function fetchWikimediaClientFallback(
+  query: string,
+  limit: number,
+  excluded: Set<string>
+): Promise<GalleryImage[]> {
+  try {
+    const url = new URL('https://commons.wikimedia.org/w/api.php');
+    url.searchParams.set('action', 'query');
+    url.searchParams.set('generator', 'search');
+    url.searchParams.set('gsrnamespace', '6');
+    url.searchParams.set('gsrsearch', `${query} filetype:bitmap`);
+    url.searchParams.set('gsrlimit', '18');
+    url.searchParams.set('prop', 'imageinfo');
+    url.searchParams.set('iiprop', 'url|size|mime');
+    url.searchParams.set('iiurlwidth', '1000');
+    url.searchParams.set('format', 'json');
+    url.searchParams.set('origin', '*');
+
+    const res = await fetch(url.toString());
+    if (!res.ok) return [];
+    const json = (await res.json().catch(() => null)) as {
+      query?: {
+        pages?: Record<
+          string,
+          {
+            index?: number;
+            title?: string;
+            imageinfo?: Array<{
+              thumburl?: string;
+              url?: string;
+              descriptionurl?: string;
+              width?: number;
+              height?: number;
+              mime?: string;
+            }>;
+          }
+        >;
+      };
+    } | null;
+
+    const pages = Object.values(json?.query?.pages ?? {}).sort(
+      (a, b) => (a.index ?? 999) - (b.index ?? 999)
+    );
+
+    const out: GalleryImage[] = [];
+    for (const page of pages) {
+      if (out.length >= limit) break;
+      const info = page.imageinfo?.[0];
+      const title = page.title ?? '';
+      if (!info) continue;
+      if (info.mime !== 'image/jpeg' && info.mime !== 'image/webp') continue;
+      const w = info.width ?? 0;
+      const h = info.height ?? 0;
+      if (w < 680 || h < 400) continue;
+      const ratio = w / h;
+      if (ratio < 1.12 || ratio > 2.4) continue;
+      if (NON_SCENIC_FILENAME_RE.test(title)) continue;
+
+      const src = info.thumburl || info.url;
+      if (!src || !src.startsWith('https://')) continue;
+      const key = normalizePhotoUrl(src);
+      if (excluded.has(key)) continue;
+      excluded.add(key);
+
+      const caption = cleanWikimediaTitle(title, query);
+      out.push({
+        src,
+        alt: `${caption} (${query})`,
+        caption,
+        source: 'wikimedia',
+        attributionName: 'Wikimedia Commons',
+        attributionUrl: info.descriptionurl?.startsWith('https://')
+          ? info.descriptionurl
+          : undefined,
+      });
+    }
+    return out;
+  } catch {
+    return [];
+  }
+}
+
 async function fetchPhotosForSpec(
   spec: LocationPhotoSpec,
   targetCount: number
@@ -137,15 +235,39 @@ async function fetchPhotosForSpec(
 
       const res = await fetch(`/api/location-photos?${params.toString()}`);
       if (res.ok) {
-        const payload = (await res.json()) as {
-          photos?: GalleryImage[];
-        };
-        if (Array.isArray(payload.photos)) {
-          livePhotos = payload.photos;
+        const contentType = res.headers.get('content-type') || '';
+        if (contentType.includes('application/json')) {
+          const payload = (await res.json()) as {
+            photos?: GalleryImage[];
+          };
+          if (Array.isArray(payload.photos)) {
+            livePhotos = payload.photos;
+          }
         }
       }
     } catch {
       livePhotos = [];
+    }
+
+    // Client-side CORS Wikimedia fallback when /api/location-photos is unavailable (e.g. static preview)
+    if (livePhotos.length < targetCount) {
+      const seenSoFar = new Set<string>(excluded);
+      for (const p of livePhotos) seenSoFar.add(normalizePhotoUrl(p.src));
+      const wikiPrimary = await fetchWikimediaClientFallback(
+        spec.query,
+        targetCount - livePhotos.length,
+        seenSoFar
+      );
+      livePhotos = [...livePhotos, ...wikiPrimary];
+
+      if (livePhotos.length < targetCount && spec.altQuery) {
+        const wikiAlt = await fetchWikimediaClientFallback(
+          spec.altQuery,
+          targetCount - livePhotos.length,
+          seenSoFar
+        );
+        livePhotos = [...livePhotos, ...wikiAlt];
+      }
     }
 
     // Re-read claimed URLs right before merging (prevents races across concurrent fetches)
