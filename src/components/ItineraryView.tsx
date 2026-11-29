@@ -21,7 +21,7 @@ import {
   ITINERARY_DAYS,
   STAYS,
 } from '../data/tripData';
-import { getExperienceGallery, getSlotGallery } from '../data/galleries';
+import { getSlotGallery } from '../data/galleries';
 import type {
   CustomActivity,
   DestinationId,
@@ -941,55 +941,49 @@ export function ItineraryView({
                                     : 'bg-white border-[#EBEBEB]'
                                 }`}
                               >
-                                <div>
-                                  <PhotoCarousel
-                                    images={getExperienceGallery(exp)}
-                                    title={exp.name}
-                                    heightClass="h-40 sm:h-44"
-                                    roundedClass="rounded-none"
-                                    compact
-                                  />
+                                <div className="p-4">
+                                  <div className="flex items-center justify-between gap-2 text-xs text-[#717171]">
+                                    <span>{exp.category}</span>
+                                    {exp.rating && (
+                                      <span className="inline-flex items-center gap-1 font-mono tabular-nums text-[#222222] font-semibold">
+                                        <Star
+                                          className="w-3 h-3 fill-[#222222] text-[#222222]"
+                                          aria-hidden="true"
+                                        />
+                                        {exp.rating.toFixed(1)} ({exp.reviewCount})
+                                      </span>
+                                    )}
+                                  </div>
 
-                                  <div className="p-4">
-                                    <div className="flex items-center justify-between gap-2 text-xs text-[#717171]">
-                                      <span>{exp.category}</span>
-                                      {exp.rating && (
-                                        <span className="inline-flex items-center gap-1 font-mono tabular-nums text-[#222222] font-semibold">
-                                          <Star
-                                            className="w-3 h-3 fill-[#222222] text-[#222222]"
-                                            aria-hidden="true"
-                                          />
-                                          {exp.rating.toFixed(1)} ({exp.reviewCount})
-                                        </span>
-                                      )}
-                                    </div>
+                                  <h5 className="mt-1 text-sm font-semibold text-[#222222] leading-snug">
+                                    {exp.name}
+                                  </h5>
 
-                                    <h5 className="mt-1 text-sm font-semibold text-[#222222] leading-snug">
-                                      {exp.name}
-                                    </h5>
+                                  <p className="mt-1 text-xs text-[#717171] leading-relaxed">
+                                    {exp.subtitle}
+                                  </p>
 
-                                    <div className="mt-2.5 flex flex-wrap items-center gap-3 text-xs">
-                                      <a
-                                        href={klookUrl}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        onClick={(e) => e.stopPropagation()}
-                                        className="inline-flex items-center gap-1 font-semibold text-[#FF385C] hover:text-[#E31C5F] underline underline-offset-2 py-1"
-                                      >
-                                        <span>Book on Klook</span>
-                                        <ExternalLink className="w-3 h-3" aria-hidden="true" />
-                                      </a>
-                                      <a
-                                        href={placeMapsUrl}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        onClick={(e) => e.stopPropagation()}
-                                        className="inline-flex items-center gap-1 font-semibold text-[#222222] hover:text-[#FF385C] underline underline-offset-2 py-1"
-                                      >
-                                        <span>Google Maps</span>
-                                        <ExternalLink className="w-3 h-3" aria-hidden="true" />
-                                      </a>
-                                    </div>
+                                  <div className="mt-2.5 flex flex-wrap items-center gap-3 text-xs">
+                                    <a
+                                      href={klookUrl}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      onClick={(e) => e.stopPropagation()}
+                                      className="inline-flex items-center gap-1 font-semibold text-[#FF385C] hover:text-[#E31C5F] underline underline-offset-2 py-1"
+                                    >
+                                      <span>Book on Klook</span>
+                                      <ExternalLink className="w-3 h-3" aria-hidden="true" />
+                                    </a>
+                                    <a
+                                      href={placeMapsUrl}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      onClick={(e) => e.stopPropagation()}
+                                      className="inline-flex items-center gap-1 font-semibold text-[#222222] hover:text-[#FF385C] underline underline-offset-2 py-1"
+                                    >
+                                      <span>Google Maps</span>
+                                      <ExternalLink className="w-3 h-3" aria-hidden="true" />
+                                    </a>
                                   </div>
                                 </div>
 

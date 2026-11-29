@@ -8,7 +8,7 @@ import type {
 } from '../types/trip';
 import { IMAGES } from './tripData';
 
-/* ── Strict Location-Specific Photo Definitions ──────────────────────────── */
+/* ── 23 Distinct Location-Specific Photographs ───────────────────────────── */
 
 const IMG_PETRONAS_SKYBRIDGE: GalleryImage = {
   src: IMAGES.petronasSkybridge,
@@ -34,21 +34,42 @@ const IMG_PETRONAS_SPIRES_DAY: GalleryImage = {
 const IMG_PETRONAS_KLCC_DUSK: GalleryImage = {
   src: IMAGES.klHero,
   alt: 'PETRONAS Twin Towers illuminated at blue hour above the KLCC Park reflecting pool',
-  caption: 'KLCC Lake Symphony & Twin Towers at Blue Hour',
+  caption: 'KLCC Twin Towers & Reflecting Pool at Blue Hour',
   objectPosition: 'object-center',
 };
 
-const IMG_CENTRAL_MARKET_CHINATOWN: GalleryImage = {
+const IMG_CENTRAL_MARKET: GalleryImage = {
   src: IMAGES.klHeritageMarket,
-  alt: 'Central Market Art Deco blue facade and red lanterns along Petaling Street in Kuala Lumpur',
-  caption: 'Central Market (Pasar Seni) & Petaling Street',
+  alt: 'Central Market Art Deco blue facade and red lanterns along Kasturi Walk in Kuala Lumpur',
+  caption: 'Central Market (Pasar Seni) & Kasturi Walk',
+  objectPosition: 'object-center',
+};
+
+const IMG_SALOMA_LINK_NIGHT: GalleryImage = {
+  src: IMAGES.salomaLinkNight,
+  alt: 'Illuminated Saloma Link pedestrian bridge glowing with gold and magenta LEDs toward the Kuala Lumpur skyline',
+  caption: 'Saloma Link Bridge & Illuminated KL Night Skyline',
   objectPosition: 'object-center',
 };
 
 const IMG_BUKIT_BINTANG_NIGHT: GalleryImage = {
   src: IMAGES.bukitBintangNightlife,
-  alt: 'Warm glowing lanterns and lively street-food tables along Bukit Bintang and Jalan Alor at dusk',
-  caption: 'Bukit Bintang & Jalan Alor · Evening Atmosphere',
+  alt: 'Warm glowing lanterns and lively street-food tables along Jalan Alor in Bukit Bintang at dusk',
+  caption: 'Jalan Alor & Bukit Bintang Street Dining',
+  objectPosition: 'object-center',
+};
+
+const IMG_PAVILION_KL_NIGHT: GalleryImage = {
+  src: IMAGES.pavilionBukitBintang,
+  alt: 'Pavilion Kuala Lumpur illuminated crystal fountain plaza and Bukit Bintang boulevard at twilight',
+  caption: 'Pavilion KL Crystal Fountain & Bukit Bintang Boulevard',
+  objectPosition: 'object-center',
+};
+
+const IMG_BERJAYA_INDOOR_COASTER: GalleryImage = {
+  src: IMAGES.berjayaIndoorCoaster,
+  alt: 'Supersonic Odyssey indoor roller coaster looping inside Berjaya Times Square Theme Park atrium',
+  caption: 'Berjaya Times Square · Supersonic Odyssey Indoor Coaster',
   objectPosition: 'object-center',
 };
 
@@ -62,7 +83,7 @@ const IMG_SUNWAY_LAGOON: GalleryImage = {
 const IMG_KL_SUITE: GalleryImage = {
   src: IMAGES.klSuite,
   alt: 'Modern Kuala Lumpur high-rise hotel suite overlooking the city skyline',
-  caption: 'Kuala Lumpur Skyline Suite Interior',
+  caption: 'Kuala Lumpur Skyline Hotel Suite',
   objectPosition: 'object-center',
 };
 
@@ -73,17 +94,24 @@ const IMG_AWANA_SKYWAY: GalleryImage = {
   objectPosition: 'object-center',
 };
 
+const IMG_CHIN_SWEE_TEMPLE: GalleryImage = {
+  src: IMAGES.chinSweeTemple,
+  alt: 'Chin Swee Caves Temple nine-story red-and-gold pagoda perched on the misty forested cliffside of Genting Highlands',
+  caption: 'Chin Swee Caves Temple · Nine-Story Cliffside Pagoda',
+  objectPosition: 'object-center',
+};
+
 const IMG_GENTING_SKYWORLDS: GalleryImage = {
   src: IMAGES.gentingSkyworlds,
-  alt: 'Genting SkyWorlds outdoor mountain rollercoasters and Chin Swee cliffside pagoda in mist',
-  caption: 'Genting SkyWorlds & Chin Swee Highland Ridge',
+  alt: 'Genting SkyWorlds outdoor mountain rollercoasters framed by cool highland mist',
+  caption: 'Genting SkyWorlds · Outdoor Mountain Theme Park',
   objectPosition: 'object-center',
 };
 
 const IMG_GENTING_SKYAVENUE_SKYTROPOLIS: GalleryImage = {
   src: IMAGES.gentingSkyavenueIndoor,
-  alt: 'SkyAvenue dining balconies and Skytropolis indoor theme park atrium at Resorts World Genting Highlands',
-  caption: 'SkyAvenue & Skytropolis Indoor Theme Park',
+  alt: 'SkyAvenue dining balconies and Skytropolis indoor theme park atrium overlooking misty Genting mountains',
+  caption: 'SkyAvenue Dining & Skytropolis Indoor Theme Park',
   objectPosition: 'object-center',
 };
 
@@ -101,10 +129,17 @@ const IMG_LANGKAWI_SKYBRIDGE: GalleryImage = {
   objectPosition: 'object-center',
 };
 
-const IMG_KILIM_MANGROVE: GalleryImage = {
+const IMG_KILIM_KAYAK: GalleryImage = {
   src: IMAGES.langkawiKayak,
   alt: 'Tandem kayak paddling through emerald Kilim Karst Geoforest mangrove channels in Langkawi',
-  caption: 'Kilim Karst Geoforest · Mangrove Channels & Cliffs',
+  caption: 'Kilim Karst Geoforest · Guided Mangrove Kayaking',
+  objectPosition: 'object-center',
+};
+
+const IMG_KILIM_BOAT: GalleryImage = {
+  src: IMAGES.kilimMangroveBoat,
+  alt: 'Wooden canopy tour boat cruising under a dramatic limestone sea-arch in Kilim Karst Geoforest Park',
+  caption: 'Kilim Karst Geoforest · Limestone Sea-Arch Boat Tour',
   objectPosition: 'object-center',
 };
 
@@ -129,184 +164,47 @@ const IMG_PANTAI_TENGAH_SUNSET: GalleryImage = {
   objectPosition: 'object-center',
 };
 
-/* ── Strict Per-Place Galleries (Zero Cross-Location Padding) ────────────── */
-
-const PETRONAS_ONLY: GalleryImage[] = [
-  IMG_PETRONAS_SKYBRIDGE,
-  IMG_PETRONAS_OBS_DECK,
-  IMG_PETRONAS_SPIRES_DAY,
-  IMG_PETRONAS_KLCC_DUSK,
-];
-
-const EXPERIENCE_GALLERIES: Record<string, GalleryImage[]> = {
-  petronas: PETRONAS_ONLY,
-  central_market: [IMG_CENTRAL_MARKET_CHINATOWN],
-  berjaya_park: [
-    {
-      ...IMG_BUKIT_BINTANG_NIGHT,
-      caption: 'Bukit Bintang District · Home of Berjaya Times Square',
-    },
-  ],
-  sunway_lagoon: [IMG_SUNWAY_LAGOON],
-  awana_skyway: [
-    IMG_AWANA_SKYWAY,
-    {
-      ...IMG_GENTING_SKYWORLDS,
-      caption: 'Chin Swee Caves Temple & Genting Ridge in Mist',
-    },
-  ],
-  skyavenue: [IMG_GENTING_SKYAVENUE_SKYTROPOLIS],
-  genting_skyworlds: [IMG_GENTING_SKYWORLDS, IMG_AWANA_SKYWAY],
-  genting_skytropolis: [IMG_GENTING_SKYAVENUE_SKYTROPOLIS],
-  genting_both: [
-    IMG_GENTING_SKYWORLDS,
-    IMG_GENTING_SKYAVENUE_SKYTROPOLIS,
-    IMG_AWANA_SKYWAY,
-  ],
-  langkawi_private_skycab: [IMG_LANGKAWI_SKYCAB, IMG_LANGKAWI_SKYBRIDGE],
-  langkawi_diy_skycab: [IMG_LANGKAWI_SKYCAB, IMG_LANGKAWI_SKYBRIDGE],
-  oriental_village: [
-    {
-      ...IMG_LANGKAWI_SKYCAB,
-      caption: 'Oriental Village Lakeside Base & SkyCab Station',
-    },
-  ],
-  langkawi_kayaking: [IMG_KILIM_MANGROVE],
-  langkawi_mangrove_boat: [
-    {
-      ...IMG_KILIM_MANGROVE,
-      caption: 'Kilim Geoforest Limestone Cliffs & Emerald Waterways',
-    },
-  ],
+const IMG_LANGKAWI_CLIFF_DINNER: GalleryImage = {
+  src: IMAGES.langkawiCliffDinner,
+  alt: 'Open-air wooden cliffside restaurant deck with glowing lanterns overlooking the Andaman Sea at Pantai Tengah sunset',
+  caption: 'The Cliff Restaurant · Headland Sunset Dining Deck',
+  objectPosition: 'object-center',
 };
 
-const STAY_GALLERIES: Record<string, GalleryImage[]> = {
-  'kl-sleeping-lion': [
-    {
-      ...IMG_KL_SUITE,
-      caption: 'Modern High-Rise Room · Bukit Bintang',
-    },
-    {
-      ...IMG_BUKIT_BINTANG_NIGHT,
-      caption: 'Steps to Jalan Alor & Bukit Bintang Dining',
-    },
-  ],
-  'kl-royce-residence': [
-    {
-      ...IMG_KL_SUITE,
-      caption: 'KLCC Suite with Floor-to-Ceiling Skyline Views',
-    },
-    IMG_PETRONAS_KLCC_DUSK,
-    IMG_PETRONAS_SPIRES_DAY,
-  ],
-  'genting-geo38': [
-    {
-      ...IMG_AWANA_SKYWAY,
-      caption: 'Gohtong Jaya & Awana SkyWay Valley Access',
-    },
-    {
-      ...IMG_GENTING_SKYAVENUE_SKYTROPOLIS,
-      caption: '10-Minute Gondola Up to SkyAvenue & Skytropolis',
-    },
-  ],
-  'genting-skyworlds-hotel': [
-    {
-      ...IMG_GENTING_SKYWORLDS,
-      caption: 'Walk Directly Out to Genting SkyWorlds Gates',
-    },
-    IMG_GENTING_SKYAVENUE_SKYTROPOLIS,
-    IMG_AWANA_SKYWAY,
-  ],
-  'langkawi-villa-molek': [
-    {
-      ...IMG_LANGKAWI_BEACH_RESORT,
-      caption: 'Boutique Pool & Lantern-Lit Deck · Pantai Tengah',
-    },
-    IMG_PANTAI_TENGAH_SUNSET,
-  ],
-  'langkawi-aloft': [
-    {
-      ...IMG_PANTAI_TENGAH_SUNSET,
-      caption: 'Pantai Tengah Beachfront Sunset Views',
-    },
-    {
-      ...IMG_LANGKAWI_BEACH_RESORT,
-      caption: 'Sea-View Resort Pool & Loungers · Pantai Tengah',
-    },
-  ],
-};
+/* ── Zero-Repetition Itinerary Slot Galleries ──────────────────────────────
+ * Ironclad rule: No image file is repeated across ANY two stops in Days 1–9
+ * (and none duplicates the Hero banner). Pure flights, transfers, and quiet
+ * revisit/wind-down slots intentionally omit carousels ([]).
+ * ─────────────────────────────────────────────────────────────────────────── */
 
-/* Pure flight, airport, and highway transfer slots intentionally map to []
-   so they never display unrelated attraction photos. */
 const SLOT_GALLERIES: Record<string, GalleryImage[]> = {
   // Day 1: Arrival & First Evening in KL
   'd1-morning': [],
   'd1-afternoon': [],
-  'd1-evening': [
-    IMG_BUKIT_BINTANG_NIGHT,
-    {
-      ...IMG_KL_SUITE,
-      caption: 'Evening Check-In · Kuala Lumpur Hotel',
-    },
-  ],
+  'd1-evening': [IMG_BUKIT_BINTANG_NIGHT, IMG_KL_SUITE],
 
   // Day 2: PETRONAS & Heritage KL
-  'd2-morning': PETRONAS_ONLY,
-  'd2-afternoon': [
-    {
-      ...IMG_CENTRAL_MARKET_CHINATOWN,
-      caption: 'Central Market (Pasar Seni) & Kasturi Walk',
-    },
+  'd2-morning': [
+    IMG_PETRONAS_SKYBRIDGE,
+    IMG_PETRONAS_OBS_DECK,
+    IMG_PETRONAS_SPIRES_DAY,
   ],
-  'd2-evening': [
-    {
-      ...IMG_PETRONAS_KLCC_DUSK,
-      caption: 'KLCC Lake Symphony Fountain & Twin Towers at Night',
-    },
-    {
-      ...IMG_CENTRAL_MARKET_CHINATOWN,
-      caption: 'Petaling Street Red Lanterns & Chinatown Lanes',
-    },
-  ],
+  'd2-afternoon': [IMG_CENTRAL_MARKET],
+  'd2-evening': [IMG_SALOMA_LINK_NIGHT],
 
-  // Day 3: KL Theme Parks & Bukit Bintang
-  'd3-morning': [IMG_SUNWAY_LAGOON],
+  // Day 3: KL Theme Parks & Pavilion Bukit Bintang
+  'd3-morning': [IMG_BERJAYA_INDOOR_COASTER, IMG_SUNWAY_LAGOON],
   'd3-afternoon': [],
-  'd3-evening': [
-    {
-      ...IMG_BUKIT_BINTANG_NIGHT,
-      caption: 'Bukit Bintang Evening Dining & City Lights',
-    },
-    {
-      ...IMG_PETRONAS_KLCC_DUSK,
-      caption: 'Kuala Lumpur Night Skyline Toast',
-    },
-  ],
+  'd3-evening': [IMG_PAVILION_KL_NIGHT],
 
   // Day 4: Ascend to Genting Highlands
   'd4-morning': [],
-  'd4-afternoon': [
-    IMG_AWANA_SKYWAY,
-    {
-      ...IMG_GENTING_SKYWORLDS,
-      caption: 'Chin Swee Cliffside Pagoda & Highland Mist',
-    },
-  ],
-  'd4-evening': [
-    {
-      ...IMG_GENTING_SKYAVENUE_SKYTROPOLIS,
-      caption: 'SkyAvenue Highland Dining & Atrium Lights',
-    },
-  ],
+  'd4-afternoon': [IMG_AWANA_SKYWAY, IMG_CHIN_SWEE_TEMPLE],
+  'd4-evening': [IMG_GENTING_SKYAVENUE_SKYTROPOLIS],
 
   // Day 5: Genting Theme Parks
-  'd5-morning': [IMG_GENTING_SKYWORLDS, IMG_AWANA_SKYWAY],
-  'd5-afternoon': [
-    {
-      ...IMG_GENTING_SKYAVENUE_SKYTROPOLIS,
-      caption: 'Skytropolis Indoor Theme Park Rides & Atrium',
-    },
-  ],
+  'd5-morning': [IMG_GENTING_SKYWORLDS],
+  'd5-afternoon': [],
   'd5-evening': [],
 
   // Day 6: Fly to Langkawi & Pantai Tengah Sunset
@@ -317,40 +215,72 @@ const SLOT_GALLERIES: Record<string, GalleryImage[]> = {
   // Day 7: SkyCab, SkyBridge & Oriental Village
   'd7-morning': [IMG_LANGKAWI_SKYCAB],
   'd7-afternoon': [IMG_LANGKAWI_SKYBRIDGE],
-  'd7-evening': [
-    {
-      ...IMG_LANGKAWI_BEACH_RESORT,
-      caption: 'Evening Pool Unwind Back at Pantai Tengah Resort',
-    },
-  ],
+  'd7-evening': [],
 
   // Day 8: Mangrove Nature, Seven Wells & Farewell Sunset
-  'd8-morning': [IMG_KILIM_MANGROVE],
+  'd8-morning': [IMG_KILIM_KAYAK, IMG_KILIM_BOAT],
   'd8-afternoon': [IMG_SEVEN_WELLS],
-  'd8-evening': [
-    {
-      ...IMG_PANTAI_TENGAH_SUNSET,
-      caption: 'Final Langkawi Golden Sunset at Pantai Tengah',
-    },
-    {
-      ...IMG_LANGKAWI_BEACH_RESORT,
-      caption: 'Lantern-Lit Seaside Farewell Dinner',
-    },
-  ],
+  'd8-evening': [IMG_LANGKAWI_CLIFF_DINNER],
 
   // Day 9: Final Morning & Return Home
-  'd9-morning': [
-    {
-      ...IMG_LANGKAWI_BEACH_RESORT,
-      caption: 'Unhurried Final Pool & Coffee Morning',
-    },
-    {
-      ...IMG_PANTAI_TENGAH_SUNSET,
-      caption: 'Last Walk Along Pantai Tengah Shoreline',
-    },
-  ],
+  'd9-morning': [],
   'd9-afternoon': [],
   'd9-evening': [],
+};
+
+/* ── Zero-Repetition Explore Stay Galleries (Disjoint Across All 6 Stays) ── */
+
+const STAY_GALLERIES: Record<string, GalleryImage[]> = {
+  'kl-sleeping-lion': [
+    IMG_KL_SUITE,
+    IMG_BUKIT_BINTANG_NIGHT,
+    IMG_PAVILION_KL_NIGHT,
+  ],
+  'kl-royce-residence': [
+    IMG_PETRONAS_KLCC_DUSK,
+    IMG_PETRONAS_SPIRES_DAY,
+    IMG_SALOMA_LINK_NIGHT,
+  ],
+  'genting-geo38': [
+    {
+      ...IMG_CHIN_SWEE_TEMPLE,
+      caption: 'Gohtong Jaya & Mid-Hill Highland Ridge Views',
+    },
+    IMG_AWANA_SKYWAY,
+  ],
+  'genting-skyworlds-hotel': [
+    IMG_GENTING_SKYWORLDS,
+    IMG_GENTING_SKYAVENUE_SKYTROPOLIS,
+  ],
+  'langkawi-villa-molek': [IMG_LANGKAWI_BEACH_RESORT],
+  'langkawi-aloft': [IMG_PANTAI_TENGAH_SUNSET, IMG_LANGKAWI_CLIFF_DINNER],
+};
+
+/* ── Zero-Repetition Explore Activity Galleries (Disjoint Across Cards) ──── */
+
+const EXPERIENCE_GALLERIES: Record<string, GalleryImage[]> = {
+  petronas: [
+    IMG_PETRONAS_SKYBRIDGE,
+    IMG_PETRONAS_OBS_DECK,
+    IMG_PETRONAS_SPIRES_DAY,
+  ],
+  central_market: [IMG_CENTRAL_MARKET, IMG_SALOMA_LINK_NIGHT],
+  berjaya_park: [IMG_BERJAYA_INDOOR_COASTER],
+  sunway_lagoon: [IMG_SUNWAY_LAGOON],
+  awana_skyway: [IMG_AWANA_SKYWAY, IMG_CHIN_SWEE_TEMPLE],
+  skyavenue: [IMG_GENTING_SKYAVENUE_SKYTROPOLIS],
+  genting_skyworlds: [IMG_GENTING_SKYWORLDS],
+  genting_skytropolis: [IMG_GENTING_SKYAVENUE_SKYTROPOLIS],
+  genting_both: [
+    IMG_GENTING_SKYWORLDS,
+    IMG_GENTING_SKYAVENUE_SKYTROPOLIS,
+    IMG_AWANA_SKYWAY,
+  ],
+  langkawi_private_skycab: [IMG_LANGKAWI_SKYBRIDGE],
+  langkawi_diy_skycab: [IMG_LANGKAWI_SKYCAB],
+  oriental_village: [IMG_LANGKAWI_SKYCAB],
+  langkawi_kayaking: [IMG_KILIM_KAYAK],
+  langkawi_mangrove_boat: [IMG_KILIM_BOAT],
 };
 
 export function getSlotGallery(

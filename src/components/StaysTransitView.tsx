@@ -81,9 +81,15 @@ export function StaysTransitView({
     0
   );
 
-  // Exclude synthetic budget-only combo duplicate so Explore shows distinct real places
+  // Exclude synthetic combo and sub-venue duplicates so every Explore activity has its own unique place & photos
   const experienceList = useMemo(
-    () => Object.values(EXPERIENCES).filter((exp) => exp.id !== 'genting_both'),
+    () =>
+      Object.values(EXPERIENCES).filter(
+        (exp) =>
+          exp.id !== 'genting_both' &&
+          exp.id !== 'skyavenue' &&
+          exp.id !== 'oriental_village'
+      ),
     []
   );
 
