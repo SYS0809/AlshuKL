@@ -567,16 +567,25 @@ export function ItineraryView({
                                 </button>
                               </div>
 
-                              {/* 5-Photo Activity Carousel */}
-                              <div className="mt-3">
-                                <PhotoCarousel
-                                  images={getSlotGallery(slot, day.destination)}
-                                  title={slot.placeName ?? slot.title}
-                                  heightClass="h-44 sm:h-52"
-                                  roundedClass="rounded-xl"
-                                  compact
-                                />
-                              </div>
+                              {/* Location-Matched Photo Gallery */}
+                              {(() => {
+                                const slotImages = getSlotGallery(
+                                  slot,
+                                  day.destination
+                                );
+                                if (slotImages.length === 0) return null;
+                                return (
+                                  <div className="mt-3">
+                                    <PhotoCarousel
+                                      images={slotImages}
+                                      title={slot.placeName ?? slot.title}
+                                      heightClass="h-44 sm:h-52"
+                                      roundedClass="rounded-xl"
+                                      compact
+                                    />
+                                  </div>
+                                );
+                              })()}
 
                               <p className="mt-3 text-sm text-[#484848] leading-relaxed">
                                 {slot.description}

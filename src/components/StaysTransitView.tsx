@@ -489,21 +489,25 @@ export function StaysTransitView({
                 ? buildGoogleMapsPlaceUrl('Langkawi International Airport', 'Langkawi')
                 : buildGoogleMapsPlaceUrl('Awana SkyWay', 'Genting Highlands');
 
+              const transitImages = getTransitGallery(item);
+
               return (
                 <div
                   key={item.id}
                   className="p-4 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5"
                 >
                   <div className="flex flex-col sm:flex-row gap-4 flex-1 min-w-0">
-                    <div className="sm:w-52 shrink-0">
-                      <PhotoCarousel
-                        images={getTransitGallery(item)}
-                        title={item.title}
-                        heightClass="h-40 sm:h-36"
-                        roundedClass="rounded-xl"
-                        compact
-                      />
-                    </div>
+                    {transitImages.length > 0 && (
+                      <div className="sm:w-52 shrink-0">
+                        <PhotoCarousel
+                          images={transitImages}
+                          title={item.title}
+                          heightClass="h-40 sm:h-36"
+                          roundedClass="rounded-xl"
+                          compact
+                        />
+                      </div>
+                    )}
 
                     <div className="max-w-xl min-w-0">
                       <p className="font-mono text-xs text-[#FF385C] font-semibold">

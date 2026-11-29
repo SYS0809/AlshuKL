@@ -108,7 +108,11 @@ export function PhotoCarousel({
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/75 via-black/30 to-transparent"
               />
-              <div className="pointer-events-none absolute inset-x-0 bottom-6 px-3 flex items-end justify-between gap-2">
+              <div
+                className={`pointer-events-none absolute inset-x-0 px-3 flex items-end justify-between gap-2 ${
+                  total > 1 ? 'bottom-6' : 'bottom-3'
+                }`}
+              >
                 <p
                   className={`text-white font-medium drop-shadow-xs truncate ${
                     compact ? 'text-[11px]' : 'text-xs'
@@ -121,15 +125,17 @@ export function PhotoCarousel({
           ))}
         </div>
 
-        {/* Clean Unboxed Counter + Expand Trigger */}
+        {/* Clean Unboxed Counter (multi-slide only) + Expand Trigger */}
         <div className="absolute top-2 right-2.5 flex items-center gap-2 z-10">
-          <span className="text-white/95 font-mono text-[11px] font-semibold tabular-nums drop-shadow-sm">
-            {activeIndex + 1} / {total}
-          </span>
+          {total > 1 && (
+            <span className="text-white/95 font-mono text-[11px] font-semibold tabular-nums drop-shadow-sm">
+              {activeIndex + 1} / {total}
+            </span>
+          )}
           <button
             type="button"
             onClick={() => setLightboxOpen(true)}
-            aria-label={`Expand ${title} photo gallery`}
+            aria-label={`Expand ${title} photo`}
             className="w-7 h-7 rounded-full bg-white/90 hover:bg-white text-[#222222] flex items-center justify-center shadow-xs cursor-pointer transition-transform active:scale-95"
           >
             <Maximize2 className="w-3.5 h-3.5" aria-hidden="true" />
@@ -201,9 +207,11 @@ export function PhotoCarousel({
             onClick={(e) => e.stopPropagation()}
           >
             <div className="min-w-0">
-              <p className="text-xs font-mono text-white/75 tabular-nums">
-                {activeIndex + 1} / {total}
-              </p>
+              {total > 1 && (
+                <p className="text-xs font-mono text-white/75 tabular-nums">
+                  {activeIndex + 1} / {total}
+                </p>
+              )}
               <h3 className="text-sm sm:text-base font-semibold truncate">{title}</h3>
             </div>
             <button
@@ -258,28 +266,30 @@ export function PhotoCarousel({
             <p className="text-xs sm:text-sm text-white/90 text-center max-w-2xl">
               {currentImage.caption}
             </p>
-            <div className="flex items-center gap-2 overflow-x-auto max-w-full py-1">
-              {safeImages.map((img, idx) => (
-                <button
-                  key={`thumb-${img.src}-${idx}`}
-                  type="button"
-                  onClick={() => setActiveIndex(idx)}
-                  aria-label={`Select photo ${idx + 1}`}
-                  className={`w-14 h-10 rounded-lg overflow-hidden border-2 shrink-0 cursor-pointer transition-all ${
-                    idx === activeIndex
-                      ? 'border-[#FF385C] scale-105'
-                      : 'border-white/25 opacity-65 hover:opacity-100'
-                  }`}
-                >
-                  <img
-                    src={img.src}
-                    alt={img.alt}
-                    referrerPolicy="no-referrer"
-                    className={`w-full h-full object-cover ${img.objectPosition ?? 'object-center'}`}
-                  />
-                </button>
-              ))}
-            </div>
+            {total > 1 && (
+              <div className="flex items-center gap-2 overflow-x-auto max-w-full py-1">
+                {safeImages.map((img, idx) => (
+                  <button
+                    key={`thumb-${img.src}-${idx}`}
+                    type="button"
+                    onClick={() => setActiveIndex(idx)}
+                    aria-label={`Select photo ${idx + 1}`}
+                    className={`w-14 h-10 rounded-lg overflow-hidden border-2 shrink-0 cursor-pointer transition-all ${
+                      idx === activeIndex
+                        ? 'border-[#FF385C] scale-105'
+                        : 'border-white/25 opacity-65 hover:opacity-100'
+                    }`}
+                  >
+                    <img
+                      src={img.src}
+                      alt={img.alt}
+                      referrerPolicy="no-referrer"
+                      className={`w-full h-full object-cover ${img.objectPosition ?? 'object-center'}`}
+                    />
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       )}
