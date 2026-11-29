@@ -9,15 +9,56 @@ import {
 export function BackgroundMusicPlayer() {
   const engineRef = useRef<TravelSoundtrackEngine | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const userPausedRef = useRef(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [mood, setMood] = useState<TravelMoodId>('safar-acoustic');
-  const [volume, setVolume] = useState(45);
+  const [volume, setVolume] = useState(60);
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
     const engine = new TravelSoundtrackEngine();
+    engine.setMood('safar-acoustic');
+    engine.setVolume(0.6);
     engineRef.current = engine;
+
+    let disposed = false;
+
+    const cleanupUnlockListeners = () => {
+      window.removeEventListener('pointerdown', handleFirstInteraction, true);
+      window.removeEventListener('keydown', handleFirstInteraction, true);
+      window.removeEventListener('touchstart', handleFirstInteraction, true);
+    };
+
+    const tryAutoStart = async () => {
+      if (disposed || userPausedRef.current) return;
+      const started = await engine.start();
+      if (disposed) return;
+      if (started) {
+        setIsPlaying(true);
+        cleanupUnlockListeners();
+      }
+    };
+
+    const handleFirstInteraction = (e: Event) => {
+      if (
+        containerRef.current &&
+        e.target instanceof Node &&
+        containerRef.current.contains(e.target)
+      ) {
+        return;
+      }
+      void tryAutoStart();
+    };
+
+    window.addEventListener('pointerdown', handleFirstInteraction, true);
+    window.addEventListener('keydown', handleFirstInteraction, true);
+    window.addEventListener('touchstart', handleFirstInteraction, true);
+
+    void tryAutoStart();
+
     return () => {
+      disposed = true;
+      cleanupUnlockListeners();
       engine.dispose();
       engineRef.current = null;
     };
@@ -48,11 +89,13 @@ export function BackgroundMusicPlayer() {
     const engine = engineRef.current;
     if (!engine) return;
     if (isPlaying) {
+      userPausedRef.current = true;
       engine.stop();
       setIsPlaying(false);
     } else {
-      await engine.start();
-      setIsPlaying(true);
+      userPausedRef.current = false;
+      const started = await engine.start();
+      setIsPlaying(started);
     }
   }
 
@@ -62,8 +105,9 @@ export function BackgroundMusicPlayer() {
     if (!engine) return;
     engine.setMood(nextMood);
     if (!isPlaying) {
-      await engine.start();
-      setIsPlaying(true);
+      userPausedRef.current = false;
+      const started = await engine.start();
+      setIsPlaying(started);
     }
   }
 
@@ -161,7 +205,7 @@ export function BackgroundMusicPlayer() {
           <div className="mt-3 pt-2.5 border-t border-black/[0.06] flex items-center gap-2.5">
             <button
               type="button"
-              onClick={() => handleVolumeChange(volume === 0 ? 45 : 0)}
+              onClick={() => handleVolumeChange(volume === 0 ? 60 : 0)}
               aria-label={volume === 0 ? 'Unmute audio' : 'Mute audio'}
               className="text-[#484848] hover:text-[#181818] cursor-pointer"
             >

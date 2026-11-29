@@ -118,7 +118,7 @@ export class TravelSoundtrackEngine {
   private timerId: number | null = null;
   private step = 0;
   private isPlaying = false;
-  private volume = 0.45;
+  private volume = 0.6;
   private mood: TravelMoodPreset = TRAVEL_MOOD_PRESETS[0];
 
   public setVolume(nextVolume: number): void {
@@ -145,13 +145,13 @@ export class TravelSoundtrackEngine {
     }
   }
 
-  public async start(): Promise<void> {
-    if (this.isPlaying) return;
+  public async start(): Promise<boolean> {
+    if (this.isPlaying && this.ctx?.state === 'running') return true;
     const AudioCtx =
       window.AudioContext ||
       (window as unknown as { webkitAudioContext?: typeof AudioContext })
         .webkitAudioContext;
-    if (!AudioCtx) return;
+    if (!AudioCtx) return false;
 
     if (!this.ctx) {
       this.ctx = new AudioCtx();
@@ -189,7 +189,15 @@ export class TravelSoundtrackEngine {
     }
 
     if (this.ctx.state === 'suspended') {
-      await this.ctx.resume();
+      try {
+        await this.ctx.resume();
+      } catch {
+        return false;
+      }
+    }
+
+    if (this.ctx.state !== 'running') {
+      return false;
     }
 
     this.isPlaying = true;
@@ -201,6 +209,7 @@ export class TravelSoundtrackEngine {
 
     this.startDrone();
     this.restartScheduler();
+    return true;
   }
 
   public stop(): void {
