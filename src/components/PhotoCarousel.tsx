@@ -26,6 +26,14 @@ export function PhotoCarousel({
 
   const safeImages = images.length > 0 ? images : [];
   const total = safeImages.length;
+  const firstSrc = safeImages[0]?.src ?? '';
+
+  useEffect(() => {
+    setActiveIndex(0);
+    if (scrollerRef.current) {
+      scrollerRef.current.scrollTo({ left: 0, behavior: 'auto' });
+    }
+  }, [firstSrc, total]);
 
   useEffect(() => {
     if (!lightboxOpen) return;
